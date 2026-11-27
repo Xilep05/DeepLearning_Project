@@ -1,0 +1,15 @@
+medmnist
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+scikit-image
+joblib
+tqdm
+jupyter
+langchain
+langchain-ollama
+langchain-community
+chromadb
+gradio

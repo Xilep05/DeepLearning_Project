@@ -1,0 +1,21 @@
+# Environnement
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Données et modèles (trop lourds pour Git)
+data/
+models/
+*.npz
+*.npy
+*.pt
+*.pth
+*.joblib
+
+# Base vectorielle du RAG
+chroma_db/
+
+# Divers
+.env
+.DS_Store
