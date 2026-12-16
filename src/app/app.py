@@ -15,6 +15,7 @@ import gradio as gr
 from src.app.chains import (classify_chain, generate_and_classify_chain, qa_chain,
                             format_predictions, run_agent)
 from src.app.components import CLASS_NAMES, ComponentNotReady
+from src.app.examples import get_example_images
 
 
 # ---------------------------------------------------------------------------
@@ -74,6 +75,8 @@ def on_agent(message, image):
 # ---------------------------------------------------------------------------
 # Mise en page
 # ---------------------------------------------------------------------------
+examples = get_example_images()   # une image du test set par classe (vide si pas de dataset)
+
 with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
     gr.Markdown("# 🔬 PathMNIST — Intelligent Multimodal Assistant\n"
                 "Histologie du cancer colorectal : 9 types de tissus. "
@@ -85,6 +88,8 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
             with gr.Column():
                 baseline_out = gr.Label(num_top_classes=3, label="Baseline (SVM)")
                 cnn_out = gr.Label(num_top_classes=3, label="Deep learning (ResNet18)")
+        if examples:
+            gr.Examples(examples, img_in, label="Images du test set (une par classe, dans l'ordre des labels)")
         classify_btn = gr.Button("Classer", variant="primary")
         classify_txt = gr.Markdown()
         classify_btn.click(on_classify, img_in, [baseline_out, cnn_out, classify_txt])
@@ -104,6 +109,8 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
             question_img_in = gr.Image(type="numpy", label="Image (optionnelle)", height=200)
             question_in = gr.Textbox(label="Question", lines=3,
                                      placeholder="ex : What distinguishes stroma from smooth muscle?")
+        if examples:
+            gr.Examples(examples, question_img_in, label="Images du test set")
         ask_btn = gr.Button("Demander", variant="primary")
         answer_out = gr.Markdown()
         ask_btn.click(on_question, [question_in, question_img_in], answer_out)
@@ -115,6 +122,8 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
             chat_img_in = gr.Image(type="numpy", label="Image (optionnelle)", height=200)
             chat_msg_in = gr.Textbox(label="Message", lines=3,
                                      placeholder="ex : Quel tissu est sur mon image ?")
+        if examples:
+            gr.Examples(examples, chat_img_in, label="Images du test set")
         chat_btn = gr.Button("Envoyer", variant="primary")
         with gr.Row():
             chat_txt_out = gr.Markdown()

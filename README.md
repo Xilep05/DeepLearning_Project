@@ -50,6 +50,16 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
     ollama pull qwen2.5:7b       # LLM (agent + RAG)
     ollama pull all-minilm       # embeddings (all-MiniLM-L6-v2, as in TP5)
 
+## Reproducing everything (in this order)
+
+1. `notebooks/01_eda.ipynb` — exploratory analysis (downloads the dataset into `data/`)
+2. `notebooks/02_baseline.ipynb` — feature-based baseline → `models/baseline.joblib`
+3. `notebooks/03_dl_classifier.ipynb` (GPU: `03_dl_classifier_colab.ipynb`) → `models/dl_classifier.pt`
+4. `notebooks/generative_cvae.ipynb` (Colab GPU) or `python -m src.generative.train_cvae --epochs 30` → `models/cvae/best.pt`
+5. `python -m src.generative.evaluate_generated` — generated images classified by the CNN
+6. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
+7. `python -m src.app.app` — Gradio demo
+
 ## Running the application
 
     ollama serve                 # in another terminal
@@ -80,7 +90,7 @@ LangChain orchestration is in `src/app/chains.py`, the Gradio UI in `src/app/app
 
 ## Shared conventions
 
-- Image resolution: **<28 or 64>×<28 or 64>** for all components
+- Image resolution: **64×64** for all components (`IMG_SIZE` in `src/data.py`)
 - Splits: official MedMNIST train / val / test — never modified
 - Test set used **only** for final evaluation
 - Random seed: **42**
