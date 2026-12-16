@@ -10,10 +10,8 @@ Utilisation :
 from pathlib import Path
 
 import joblib
-import numpy as np
-from PIL import Image
 
-from src.data import CLASS_NAMES, IMG_SIZE
+from src.data import CLASS_NAMES, IMG_SIZE, load_image
 from src.baseline.features import extract_one, combine
 
 # models/baseline.joblib à la racine du repo (non versionné, cf. .gitignore)
@@ -39,24 +37,9 @@ def load_baseline(path=DEFAULT_PATH):
     return joblib.load(path)
 
 
-def prepare_image(image):
-    """Met n'importe quelle image au format du dataset : numpy (64, 64, 3) uint8.
-    Accepte un chemin, une PIL.Image ou un tableau numpy (H, W, 3) en uint8 [0, 255].
-    Attention (IA générative) : une image générée en float dans [-1, 1] doit d'abord être
-    convertie en uint8 : ((img + 1) / 2 * 255).astype(np.uint8)."""
-    if isinstance(image, (str, Path)):
-        image = Image.open(image)
-    if isinstance(image, np.ndarray):
-        image = Image.fromarray(image.astype(np.uint8))
-    image = image.convert("RGB")
-    if image.size != (IMG_SIZE, IMG_SIZE):
-        image = image.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
-    return np.array(image)
-
-
 def predict_image(baseline, image):
     """Prédit la classe d'une image. Renvoie un dictionnaire facile à afficher dans Gradio."""
-    img = prepare_image(image)
+    img = load_image(image)                      # numpy (64, 64, 3) uint8, comme le dataset
     feats = extract_one(img)
     x = combine({f: feats[f][None, :] for f in baseline["families"]}, baseline["families"])   # (1, d)
     probs = baseline["model"].predict_proba(x)[0]

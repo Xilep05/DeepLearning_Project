@@ -9,11 +9,9 @@ Utilisation :
 """
 from pathlib import Path
 
-import numpy as np
 import torch
-from PIL import Image
 
-from src.data import CLASS_NAMES, IMG_SIZE
+from src.data import CLASS_NAMES, IMG_SIZE, load_image
 from src.classifier.dataset import get_transforms, MEAN, STD
 from src.classifier.model import build_model
 
@@ -53,18 +51,9 @@ def load_classifier(path=DEFAULT_PATH, device="cpu"):
 
 def prepare_image(image):
     """Met n'importe quelle image au format attendu par le modèle : tensor (1, 3, 64, 64) normalisé.
-    Accepte un chemin, une PIL.Image ou un tableau numpy (H, W, 3) en uint8 [0, 255].
-    Attention (IA générative) : une image générée en float dans [-1, 1] doit d'abord être
-    convertie en uint8 : ((img + 1) / 2 * 255).astype(np.uint8)."""
-    if isinstance(image, (str, Path)):
-        image = Image.open(image)
-    if isinstance(image, np.ndarray):
-        image = Image.fromarray(image.astype(np.uint8))
-    image = image.convert("RGB")
-    if image.size != (IMG_SIZE, IMG_SIZE):
-        image = image.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
-    x = get_transforms(train=False)(np.array(image))   # mêmes prétraitements que val / test
-    return x.unsqueeze(0)                               # ajoute la dimension batch : (3, H, W) -> (1, 3, H, W)
+    Accepte un chemin, une PIL.Image ou un tableau numpy (H, W, 3) en uint8 [0, 255] (cf. load_image)."""
+    x = get_transforms(train=False)(load_image(image))   # mêmes prétraitements que val / test
+    return x.unsqueeze(0)                                # ajoute la dimension batch : (3, H, W) -> (1, 3, H, W)
 
 
 @torch.no_grad()
