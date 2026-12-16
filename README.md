@@ -16,9 +16,9 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 | Component | Owner | Branch |
 |---|---|---|
 | EDA + traditional ML baseline | Victor | `feature/eda-baseline` |
-| Deep learning classifier | <name> | `feature/classifier` |
-| Generative AI | <name> | `feature/generative` |
-| LLM + RAG | <name> | `feature/rag` |
+| Deep learning classifier | Yann | `feature/classifier` |
+| Generative AI | Guilhem | `feature/generative` |
+| LLM + RAG | Hugo | `feature/rag` |
 | Integration (LangChain + Gradio) | <name> | `feature/app` |
 
 ## Repository structure
