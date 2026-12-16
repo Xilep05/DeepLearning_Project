@@ -15,7 +15,6 @@ Résultats : reports/generative_per_class.csv, reports/figures/generated_samples
 import argparse
 from pathlib import Path
 
-import numpy as np
 import torch
 from sklearn.metrics import confusion_matrix
 
@@ -84,12 +83,34 @@ def save_sample_grid(generator, path, n_per_class=8, device="cpu"):
     plt.close()
 
 
-def main():
-    import matplotlib.pyplot as plt
-    import pandas as pd
-    from sklearn.metrics import ConfusionMatrixDisplay
-    from src.data import CLASS_NAMES, SEED
+def load_generator(path, device="cpu"):
+    """Recharge le cVAE sauvegardé par train_cvae.py."""
     from src.generative.cvae import ConditionalVAE
+    ckpt = torch.load(path, map_location=device)
+    generator = ConditionalVAE(latent_dim=ckpt["latent_dim"])
+    generator.load_state_dict(ckpt["model"])
+    return generator
+
+
+def save_confusion_matrix(cm, path):
+    """Matrice de confusion normalisée par ligne (= par classe demandée)."""
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import ConfusionMatrixDisplay
+
+    short = ["ADI", "BACK", "DEB", "LYM", "MUC", "MUS", "NORM", "STR", "TUM"]
+    fig, ax = plt.subplots(figsize=(8, 7))
+    ConfusionMatrixDisplay(cm / cm.sum(axis=1, keepdims=True), display_labels=short).plot(
+        ax=ax, cmap="Blues", values_format=".2f", colorbar=False)
+    ax.set_xlabel("predicted by the classifier")
+    ax.set_ylabel("class requested from the cVAE")
+    plt.tight_layout()
+    plt.savefig(path, dpi=150)
+    plt.close()
+
+
+def main():
+    import pandas as pd
+    from src.data import CLASS_NAMES, SEED
     from src.classifier.predict import load_classifier
 
     p = argparse.ArgumentParser()
@@ -102,9 +123,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     # 1) chargement des deux modèles entraînés
-    ckpt = torch.load(args.cvae, map_location=device)
-    generator = ConditionalVAE(latent_dim=ckpt["latent_dim"])
-    generator.load_state_dict(ckpt["model"])
+    generator = load_generator(args.cvae, device)
     classifier = load_classifier(args.classifier, device=device)
 
     # 2) génération + classification
@@ -118,17 +137,7 @@ def main():
     per_class = pd.DataFrame({"class": CLASS_NAMES, "accuracy": res["per_class_accuracy"]})
     per_class.to_csv(reports / "generative_per_class.csv", index=False)
     print(per_class.to_string(index=False))
-
-    short = ["ADI", "BACK", "DEB", "LYM", "MUC", "MUS", "NORM", "STR", "TUM"]
-    fig, ax = plt.subplots(figsize=(8, 7))
-    ConfusionMatrixDisplay(res["confusion_matrix"] / res["confusion_matrix"].sum(axis=1, keepdims=True),
-                           display_labels=short).plot(ax=ax, cmap="Blues", values_format=".2f", colorbar=False)
-    ax.set_xlabel("predicted by the classifier")
-    ax.set_ylabel("class requested from the cVAE")
-    plt.tight_layout()
-    plt.savefig(reports / "figures" / "generative_confusion.png", dpi=150)
-    plt.close()
-
+    save_confusion_matrix(res["confusion_matrix"], reports / "figures" / "generative_confusion.png")
     save_sample_grid(generator, reports / "figures" / "generated_samples.png", device=device)
     print("Saved to reports/")
 

@@ -14,7 +14,8 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import tool
 
 from src.app import components
-from src.app.components import CLASS_NAMES, ComponentNotReady
+from src.app.components import CLASS_NAMES
+from src.rag.config import LLM_MODEL
 
 
 # ---------------------------------------------------------------------------
@@ -138,7 +139,7 @@ def run_agent(user_goal, image=None, max_steps=5):
     if image is not None:
         user_goal += "\n(The user has uploaded an image.)"
 
-    llm = ChatOllama(model=components.LLM_MODEL, temperature=0)
+    llm = ChatOllama(model=LLM_MODEL, temperature=0)
     llm_with_tools = llm.bind_tools(TOOLS)
 
     messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(user_goal)]   # = l'historique
