@@ -13,3 +13,6 @@ langchain-ollama
 langchain-community
 chromadb
 gradio
+langchain-chroma
+langchain-text-splitters
+pypdf

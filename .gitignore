@@ -16,6 +16,9 @@ models/
 # Base vectorielle du RAG
 chroma_db/
 
+# Images d'exemple de la démo (extraites du test set au lancement)
+examples/
+
 # Divers
 .env
 .DS_Store
