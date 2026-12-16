@@ -65,6 +65,11 @@ The app finds the trained models in `models/` (not versioned):
 | RAG vector database | `chroma_db/` | `python -m src.rag.ingest` (built automatically on first question) |
 
 A missing component never crashes the app: its output shows what is missing.
+
+Once the cVAE and the DL classifier are trained, evaluate the generated images with the classifier
+(required by the instructions):
+
+    python -m src.generative.evaluate_generated     # -> reports/generative_per_class.csv + figures
 LangChain orchestration is in `src/app/chains.py`, the Gradio UI in `src/app/app.py`.
 
 ## LLM + RAG
