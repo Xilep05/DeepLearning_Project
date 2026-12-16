@@ -16,8 +16,8 @@ labels_dict = INFO["pathmnist"]["label"]
 CLASS_NAMES = [labels_dict[k] for k in sorted(labels_dict, key=int)]
 
 # Normalisation (à remplir après l'EDA)
-MEAN = None
-STD = None
+MEAN = (0.7405, 0.5330, 0.7058)
+STD = (0.1404, 0.1952, 0.1388)
 
 
 def load_split(split: str):
