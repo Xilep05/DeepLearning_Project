@@ -7,11 +7,7 @@ from sklearn.model_selection import train_test_split
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 
-from src.data import load_split, SEED
-
-# TODO : importer MEAN / STD depuis src/data.py après le merge de l'EDA (branche feature/eda-baseline)
-MEAN = (0.7405, 0.5330, 0.7058)
-STD = (0.1404, 0.1952, 0.1388)
+from src.data import load_split, SEED, MEAN, STD
 
 
 @lru_cache(maxsize=None) # permet de garder en mémoire le résultat de load_split() pour chaque split, afin de ne pas relire le fichier à chaque appel
