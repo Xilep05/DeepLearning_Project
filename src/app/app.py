@@ -44,18 +44,24 @@ def on_generate(prompt):
     return state["image"], text
 
 
+def best_prediction(predictions):
+    """Prédiction du CNN si disponible, sinon celle de la baseline, sinon None."""
+    for name in ["cnn", "baseline"]:
+        if "error" not in predictions[name]:
+            return predictions[name]
+    return None
+
+
 def on_question(question, image):
     """Question au RAG. Si une image est donnée, on la classe d'abord avec le CNN
     (ou la baseline) et on ajoute la classe prédite à la question."""
     if not question.strip():
         return ""
     header = ""
-    if image is not None:
-        predictions = classify_chain.invoke(image)
-        best = predictions["cnn"] if "error" not in predictions["cnn"] else predictions["baseline"]
-        if "error" not in best:
-            question = f"{question}\n(The image was classified as: {best['label']}.)"
-            header = f"**Classe prédite pour l'image : {best['label']} ({best['confidence']:.0%})**\n\n"
+    best = best_prediction(classify_chain.invoke(image)) if image is not None else None
+    if best is not None:
+        question = f"{question}\n(The image was classified as: {best['label']}.)"
+        header = f"**Classe prédite pour l'image : {best['label']} ({best['confidence']:.0%})**\n\n"
     try:
         return header + qa_chain.invoke(question)
     except ComponentNotReady as e:
