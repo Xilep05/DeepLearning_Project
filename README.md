@@ -18,8 +18,8 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 | EDA + traditional ML baseline | Victor | `feature/eda-baseline` |
 | Deep learning classifier | Yann | `feature/classifier` |
 | Generative AI | Guilhem | `feature/generative` |
-| LLM + RAG | <name> | `feature/rag` |
-| Integration (LangChain + Gradio) | <name> | `feature/app` |
+| LLM + RAG | Hugo | `feature/rag` |
+| Integration (LangChain + Gradio) | Oscar | `feature/app-oscar` |
 
 ## Repository structure
 
@@ -47,12 +47,61 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 
     # Ollama
     curl -fsSL https://ollama.com/install.sh | sh
-    ollama pull <llm-model>
-    ollama pull nomic-embed-text
+    ollama pull qwen2.5:7b       # LLM (agent + RAG)
+    ollama pull all-minilm       # embeddings (all-MiniLM-L6-v2, as in TP5)
+
+## Reproducing everything (in this order)
+
+1. `notebooks/01_eda.ipynb` — exploratory analysis (downloads the dataset into `data/`)
+2. `notebooks/02_baseline.ipynb` — feature-based baseline → `models/baseline.joblib` (or only the final model: `python -m src.baseline.train`)
+3. `notebooks/03_dl_classifier.ipynb` (GPU: `03_dl_classifier_colab.ipynb`) → `models/dl_classifier.pt`
+4. `python -m src.generative.beta_search` — choice of β for the cVAE → `reports/cvae_beta_search.csv`
+5. `notebooks/generative_cvae.ipynb` (Colab GPU) or `python -m src.generative.train_cvae --epochs 20` → `models/cvae/best.pt` + `history.csv`
+6. `python -m src.generative.evaluate_generated` — generated images classified by the CNN (`--with baseline` without the CNN weights)
+7. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
+8. `python -m src.app.app` — Gradio demo
+
+## Getting the trained models without retraining
+
+The weights are not versioned in Git. The baseline and the cVAE are attached to the GitHub release
+`models-v1`; download them into `models/` (keep the `cvae/` sub-folder):
+
+    gh release download models-v1 -R Xilep05/DeepLearning_Project -D models
+    mkdir -p models/cvae && mv models/cvae_best.pt models/cvae/best.pt
+
+The ResNet18 weights (`models/dl_classifier.pt`) come from `notebooks/03_dl_classifier.ipynb`.
+
+## Running the application
+
+    ollama serve                 # in another terminal
+    python -m src.app.app        # then open http://127.0.0.1:7860
+
+The app finds the trained models in `models/` (not versioned):
+
+| Component | File expected | Produced by |
+|---|---|---|
+| Baseline | `models/baseline.joblib` | `notebooks/02_baseline.ipynb` |
+| DL classifier | `models/dl_classifier.pt` | `notebooks/03_dl_classifier.ipynb` |
+| Generative (cVAE) | `models/cvae/best.pt` | `python -m src.generative.train_cvae` |
+| RAG vector database | `chroma_db/` | `python -m src.rag.ingest` (built automatically on first question) |
+
+A missing component never crashes the app: its output shows what is missing.
+
+Once the cVAE and the DL classifier are trained, evaluate the generated images with the classifier
+(required by the instructions):
+
+    python -m src.generative.evaluate_generated     # -> reports/generative_per_class_cnn.csv + figures
+LangChain orchestration is in `src/app/chains.py`, the Gradio UI in `src/app/app.py`.
+
+## LLM + RAG
+
+- Knowledge base: `knowledge_base/` (dataset, H&E staining, colorectal cancer, one file per class, project results). Add `.md`, `.txt` or `.pdf` files there, then rebuild the index with `python -m src.rag.ingest`.
+- Pipeline (`src/rag/`): documents split into chunks of 800 characters, embedded with `all-minilm`, stored in Chroma (cosine similarity); the top 4 chunks are given to `qwen2.5:7b` with the question.
+- Evaluation: `python -m src.rag.evaluate` (retrieval hit rate for k = 1, 2, 3, 5, 8) and `python -m src.rag.evaluate --generate` (answers without vs with RAG). Results are saved in `reports/`.
 
 ## Shared conventions
 
-- Image resolution: **<28 or 64>×<28 or 64>** for all components
+- Image resolution: **64×64** for all components (`IMG_SIZE` in `src/data.py`)
 - Splits: official MedMNIST train / val / test — never modified
 - Test set used **only** for final evaluation
 - Random seed: **42**
