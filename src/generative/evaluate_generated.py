@@ -12,6 +12,7 @@ Usage (depuis la racine du repo, une fois le cVAE et le classifieur entraînés)
     python -m src.generative.evaluate_generated --with baseline   # sans les poids du CNN
 Résultats : reports/generative_per_class_<cnn|baseline>.csv, reports/figures/generated_samples.png,
             reports/figures/generative_confusion_<cnn|baseline>.png
+Pour la diffusion : --generator models/diffusion/model.pt (fichiers diffusion_* au lieu de generative_*).
 """
 import argparse
 from pathlib import Path
@@ -104,10 +105,14 @@ def save_sample_grid(generator, path, n_per_class=8, device="cpu"):
 
 
 def load_generator(path, device="cpu"):
-    """Recharge le cVAE sauvegardé par train_cvae.py."""
-    from src.generative.cvae import ConditionalVAE
+    """Recharge un générateur : cVAE (train_cvae.py) ou diffusion (train_diffusion.py)."""
     ckpt = torch.load(path, map_location=device)
-    generator = ConditionalVAE(latent_dim=ckpt["latent_dim"])
+    if ckpt.get("kind") == "diffusion":
+        from src.generative.diffusion import ConditionalDiffusion
+        generator = ConditionalDiffusion(base=ckpt["base"])
+    else:
+        from src.generative.cvae import ConditionalVAE
+        generator = ConditionalVAE(latent_dim=ckpt["latent_dim"])
     generator.load_state_dict(ckpt["model"])
     return generator
 
@@ -134,7 +139,8 @@ def main():
     from src.classifier.predict import load_classifier
 
     p = argparse.ArgumentParser()
-    p.add_argument("--cvae", default=str(ROOT / "models" / "cvae" / "best.pt"))
+    p.add_argument("--generator", "--cvae", dest="generator", help="cVAE (best.pt) ou diffusion (model.pt)",
+                   default=str(ROOT / "models" / "cvae" / "best.pt"))
     p.add_argument("--classifier-path", default=str(ROOT / "models" / "dl_classifier.pt"))
     p.add_argument("--n-per-class", type=int, default=200)
     p.add_argument("--with", dest="classifier", choices=["auto", "cnn", "baseline"], default="auto",
@@ -148,7 +154,10 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     # 1) chargement des deux modèles entraînés
-    generator = load_generator(args.cvae, device)
+    generator = load_generator(args.generator, device)
+    # noms de fichiers différents pour que la diffusion n'écrase pas les résultats du cVAE
+    is_diffusion = type(generator).__name__ == "ConditionalDiffusion"
+    prefix, grid = ("diffusion", "diffusion_samples") if is_diffusion else ("generative", "generated_samples")
 
     # 2) génération + classification
     if args.classifier == "cnn":
@@ -165,11 +174,11 @@ def main():
     reports = ROOT / "reports"
     (reports / "figures").mkdir(parents=True, exist_ok=True)
     per_class = pd.DataFrame({"class": CLASS_NAMES, "accuracy": res["per_class_accuracy"]})
-    per_class.to_csv(reports / f"generative_per_class_{args.classifier}.csv", index=False)
+    per_class.to_csv(reports / f"{prefix}_per_class_{args.classifier}.csv", index=False)
     print(per_class.to_string(index=False))
     save_confusion_matrix(res["confusion_matrix"],
-                          reports / "figures" / f"generative_confusion_{args.classifier}.png")
-    save_sample_grid(generator, reports / "figures" / "generated_samples.png", device=device)
+                          reports / "figures" / f"{prefix}_confusion_{args.classifier}.png")
+    save_sample_grid(generator, reports / "figures" / f"{grid}.png", device=device)
     print("Saved to reports/")
 
 
