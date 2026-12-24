@@ -1,0 +1,10 @@
+class,accuracy,reconstruction_accuracy
+adipose,0.43,0.9100000262260437
+background,1.0,0.9800000190734863
+debris,0.0,0.0
+lymphocytes,0.0,0.0
+mucus,0.0,0.0
+smooth muscle,0.0,0.009999999776482582
+normal colon mucosa,0.06,0.12999999523162842
+cancer-associated stroma,0.0,0.0
+colorectal adenocarcinoma epithelium,0.0,0.0
