@@ -76,6 +76,31 @@ def classify_generated_with_baseline(generator, baseline, n_per_class: int = 200
     return generation_metrics(wanted.numpy(), preds)
 
 
+@torch.no_grad()
+def classify_reconstructions(generator, classifier, preprocess, n_per_class: int = 100, device="cpu"):
+    """Part des images RÉELLES de validation dont la reconstruction par le cVAE est bien classée.
+    Sert à séparer deux causes d'échec : le flou du VAE (reconstructions mal classées aussi)
+    ou un mauvais conditionnement par la classe (reconstructions bien classées, générations non)."""
+    from src.data import load_split, SEED
+    from src.generative.train_cvae import to_model_input
+
+    x_va, y_va = load_split("val")
+    rng = np.random.default_rng(SEED)
+    by_class = [np.where(y_va == c)[0] for c in range(NUM_CLASSES)]
+    idx = np.concatenate([rng.choice(ids, min(n_per_class, len(ids)), replace=False) for ids in by_class])
+    x = to_model_input(torch.from_numpy(x_va[idx]).permute(0, 3, 1, 2)).to(device)
+    y = torch.from_numpy(y_va[idx]).long().to(device)
+    generator.eval().to(device)
+    classifier.eval().to(device)
+    mu, _ = generator.encode(x, y)
+    real = classifier(preprocess(x)).argmax(1)
+    recon = classifier(preprocess(generator.decode(mu, y))).argmax(1)
+    per_class = [float((recon[y == c] == c).float().mean()) for c in range(NUM_CLASSES)]
+    return {"real_accuracy": float((real == y).float().mean()),
+            "reconstruction_accuracy": float((recon == y).float().mean()),
+            "reconstruction_per_class": per_class}
+
+
 def classifier_preprocess(x: torch.Tensor) -> torch.Tensor:
     """[-1, 1] -> [0, 1] -> normalisation avec la moyenne / l'écart-type du train
     (mêmes prétraitements que get_transforms(train=False) dans src/classifier/dataset.py)."""
@@ -165,6 +190,11 @@ def main():
     reports = ROOT / "reports"
     (reports / "figures").mkdir(parents=True, exist_ok=True)
     per_class = pd.DataFrame({"class": CLASS_NAMES, "accuracy": res["per_class_accuracy"]})
+    if args.classifier == "cnn":
+        rec = classify_reconstructions(generator, classifier, classifier_preprocess, device=device)
+        print(f"Images réelles bien classées : {rec['real_accuracy']:.1%} | "
+              f"leurs reconstructions par le cVAE : {rec['reconstruction_accuracy']:.1%}")
+        per_class["reconstruction_accuracy"] = rec["reconstruction_per_class"]
     per_class.to_csv(reports / f"generative_per_class_{args.classifier}.csv", index=False)
     print(per_class.to_string(index=False))
     save_confusion_matrix(res["confusion_matrix"],
