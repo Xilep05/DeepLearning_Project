@@ -11,6 +11,13 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 **PathMNIST** (MedMNIST): colon pathology tissue images (H&E staining), 9 classes,
 ~107k RGB images, official train / val / test splits.
 
+- Source: [MedMNIST v2](https://medmnist.com) (Yang et al., Scientific Data, 2023), built from
+  NCT-CRC-HE-100K (train / val) and CRC-VAL-HE-7K (test) by Kather, Halama and Marx
+  ([Zenodo](https://doi.org/10.5281/zenodo.1214456)).
+- Licence: CC BY 4.0.
+- Class labels (0 to 8): adipose, background, debris, lymphocytes, mucus, smooth muscle,
+  normal colon mucosa, cancer-associated stroma, colorectal adenocarcinoma epithelium.
+
 ## Team and responsibilities
 
 | Component | Owner | Branch |
@@ -49,6 +56,11 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
     curl -fsSL https://ollama.com/install.sh | sh
     ollama pull qwen2.5:7b       # LLM (agent + RAG)
     ollama pull all-minilm       # embeddings (all-MiniLM-L6-v2, as in TP5)
+
+Versions used to run the app, the baseline and the cVAE training (Python 3.13): torch 2.15.0,
+torchvision 0.29.2, medmnist 3.0.2, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0,
+scikit-image 0.26.0, joblib 1.6.0, langchain-core 1.9.5, langchain-ollama 1.2.0,
+langchain-chroma 1.2.0, langchain-text-splitters 1.2.0, chromadb 1.5.9, gradio 6.33.1.
 
 ## Reproducing everything (in this order)
 
