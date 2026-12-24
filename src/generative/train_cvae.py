@@ -11,6 +11,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -19,10 +20,16 @@ from src.generative.cvae import ConditionalVAE, vae_loss
 
 
 def to_tensor_dataset(images: np.ndarray, labels: np.ndarray) -> TensorDataset:
-    """uint8 (N,H,W,3) -> float32 (N,3,H,W) dans [-1, 1]."""
-    x = torch.from_numpy(images).permute(0, 3, 1, 2).float() / 127.5 - 1.0
+    """uint8 (N,H,W,3) -> uint8 (N,3,H,W). Les images restent en uint8 (4x moins de mémoire
+    que du float32 : ~1 Go au lieu de ~4,5 Go pour le train) ; to_model_input les convertit par batch."""
+    x = torch.from_numpy(images).permute(0, 3, 1, 2)
     y = torch.from_numpy(labels).long()
     return TensorDataset(x, y)
+
+
+def to_model_input(x: torch.Tensor) -> torch.Tensor:
+    """Batch uint8 [0, 255] -> float32 dans [-1, 1] (sortie tanh du décodeur)."""
+    return x.float() / 127.5 - 1.0
 
 
 def evaluate(model, loader, device, beta):
@@ -30,7 +37,7 @@ def evaluate(model, loader, device, beta):
     total, n = 0.0, 0
     with torch.no_grad():
         for x, y in loader:
-            x, y = x.to(device), y.to(device)
+            x, y = to_model_input(x.to(device)), y.to(device)
             recon, mu, logvar = model(x, y)
             loss, _, _ = vae_loss(recon, x, mu, logvar, beta)
             total += loss.item() * x.size(0)
@@ -70,12 +77,13 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     best_val = float("inf")
+    history = []   # une ligne par epoch, sauvegardée dans out/history.csv
 
     for epoch in range(1, args.epochs + 1):
         model.train()
         run_loss, run_rec, run_kl, n = 0.0, 0.0, 0.0, 0
         for x, y in train_loader:
-            x, y = x.to(device), y.to(device)
+            x, y = to_model_input(x.to(device)), y.to(device)
             recon, mu, logvar = model(x, y)
             loss, rec, kl = vae_loss(recon, x, mu, logvar, args.beta)
             opt.zero_grad()
@@ -89,6 +97,9 @@ def main():
 
         val_loss = evaluate(model, val_loader, device, args.beta)
         print(f"epoch {epoch:3d} | train {run_loss/n:8.2f} (rec {run_rec/n:8.2f}, kl {run_kl/n:6.2f}) | val {val_loss:8.2f}")
+        history.append({"epoch": epoch, "train_loss": run_loss / n, "train_rec": run_rec / n,
+                        "train_kl": run_kl / n, "val_loss": val_loss})
+        pd.DataFrame(history).to_csv(out / "history.csv", index=False)
 
         state = {"model": model.state_dict(), "latent_dim": args.latent_dim, "epoch": epoch, "val_loss": val_loss}
         if val_loss < best_val:

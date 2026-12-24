@@ -91,3 +91,39 @@ def cached(name, fn, recompute=False):
     out = fn()
     joblib.dump(out, path)
     return out
+
+
+def train_final_model():
+    """Ré-entraîne le modèle final de la baseline, exactement comme dans notebooks/02_baseline.ipynb
+    (features couleur + LBP + GLCM, SVM RBF C=100, calibration sigmoïde sur la validation),
+    puis le sauvegarde dans models/baseline.joblib.
+
+    Usage (depuis la racine du repo) :  python -m src.baseline.train
+    Utile pour obtenir models/baseline.joblib sans relancer tout le notebook."""
+    from sklearn.calibration import CalibratedClassifierCV
+    from sklearn.frozen import FrozenEstimator
+
+    from src.data import load_split
+    from src.baseline.features import load_or_compute_features, combine
+    from src.baseline.predict import save_baseline
+
+    families = ["color", "lbp", "glcm"]
+    X_train, y_train = load_split("train")
+    X_val, y_val = load_split("val")
+    X_test, y_test = load_split("test")
+    Xtr = combine(load_or_compute_features("train", X_train), families)
+    Xva = combine(load_or_compute_features("val", X_val), families)
+    Xte = combine(load_or_compute_features("test", X_test), families)
+
+    r = fit_and_evaluate("svm_rbf", {"C": 100.0, "gamma": "scale"}, Xtr, y_train, Xva, y_val, return_model=True)
+    # le SVM est figé ; seule la conversion score -> probabilité est apprise, sur la validation
+    model = CalibratedClassifierCV(FrozenEstimator(r["fitted_model"]), method="sigmoid").fit(Xva, y_val)
+
+    test = scores(y_test, model.predict(Xte), "test")
+    print(f"validation macro F1: {r['val_f1']:.4f} | test macro F1: {test['test_f1']:.4f}")
+    save_baseline(model, families, path=MODEL_PATH,
+                  extra={"val_macro_f1": r["val_f1"], "test_macro_f1": test["test_f1"]})
+
+
+if __name__ == "__main__":
+    train_final_model()

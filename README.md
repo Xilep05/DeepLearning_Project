@@ -53,12 +53,26 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 ## Reproducing everything (in this order)
 
 1. `notebooks/01_eda.ipynb` — exploratory analysis (downloads the dataset into `data/`)
-2. `notebooks/02_baseline.ipynb` — feature-based baseline → `models/baseline.joblib`
+2. `notebooks/02_baseline.ipynb` — feature-based baseline → `models/baseline.joblib` (or only the final model: `python -m src.baseline.train`)
 3. `notebooks/03_dl_classifier.ipynb` (GPU: `03_dl_classifier_colab.ipynb`) → `models/dl_classifier.pt`
-4. `notebooks/generative_cvae.ipynb` (Colab GPU) or `python -m src.generative.train_cvae --epochs 30` → `models/cvae/best.pt`
-5. `python -m src.generative.evaluate_generated` — generated images classified by the CNN
-6. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
-7. `python -m src.app.app` — Gradio demo
+4. `python -m src.generative.beta_search` — choice of β for the cVAE → `reports/cvae_beta_search.csv`
+5. `notebooks/generative_cvae.ipynb` (Colab GPU) or `python -m src.generative.train_cvae --epochs 20` → `models/cvae/best.pt` + `history.csv`
+6. `python -m src.generative.evaluate_generated` — generated images (and cVAE reconstructions) classified by the CNN.
+   Without the ResNet18 weights: `python -m src.generative.train_judge` (small CNN, ~30 min on CPU), then
+   `python -m src.generative.evaluate_generated --with cnn --classifier-path models/judge_small_cnn.pt`
+7. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
+8. `python -m src.app.app` — Gradio demo
+
+## Getting the trained models without retraining
+
+The weights are not versioned in Git: they are shared within the team (Teams / Drive).
+Put them in `models/` with these names, or retrain them with the steps above:
+
+| File | Model | Command that produces it |
+| --- | --- | --- |
+| `models/baseline.joblib` | calibrated RBF SVM | `python -m src.baseline.train` |
+| `models/dl_classifier.pt` | ResNet18 fine-tuned | `notebooks/03_dl_classifier.ipynb` |
+| `models/cvae/best.pt` | conditional VAE, β = 1 | `python -m src.generative.train_cvae --epochs 20` |
 
 ## Running the application
 
@@ -79,7 +93,7 @@ A missing component never crashes the app: its output shows what is missing.
 Once the cVAE and the DL classifier are trained, evaluate the generated images with the classifier
 (required by the instructions):
 
-    python -m src.generative.evaluate_generated     # -> reports/generative_per_class.csv + figures
+    python -m src.generative.evaluate_generated     # -> reports/generative_per_class_cnn.csv + figures
 LangChain orchestration is in `src/app/chains.py`, the Gradio UI in `src/app/app.py`.
 
 ## LLM + RAG
