@@ -1,0 +1,4 @@
+method,accuracy,mean_generation_time
+RAG Initial,0.875,5.321280274976743
+RAG Optimised,0.625,5.4763736374734435
+Without RAG,0.125,1.3634695624641608

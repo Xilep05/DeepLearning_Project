@@ -1,5 +1,6 @@
 """Réglages du RAG, réunis au même endroit."""
 from pathlib import Path
+import os
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 KB_DIR = ROOT / "knowledge_base"        # documents sources (.md, .txt, .pdf)
@@ -14,7 +15,10 @@ COLLECTION = "pathmnist_kb"
 #   on prend donc la version 7B, qui gère nativement les appels d'outils dans Ollama.
 #   Sur une machine modeste, "qwen2.5:3b" fonctionne aussi (un peu moins fiable).
 EMBED_MODEL = "all-minilm"
-LLM_MODEL = "qwen2.5:7b"
+LLM_MODEL = os.getenv(
+    "PATHMNIST_LLM_MODEL",
+    "qwen2.5:7b"
+)
 
 # Découpage des documents
 CHUNK_SIZE = 800        # nombre max de caractères par morceau (chunk)

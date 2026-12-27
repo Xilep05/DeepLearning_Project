@@ -21,7 +21,7 @@ def load_documents():
     Chaque document garde son chemin dans metadata["source"] pour pouvoir citer la source."""
     docs = []
     for path in sorted(KB_DIR.rglob("*")):
-        source = str(path.relative_to(KB_DIR))
+        source = path.relative_to(KB_DIR).as_posix()
         if path.suffix in (".md", ".txt"):
             docs.append(Document(page_content=path.read_text(encoding="utf-8"),
                                  metadata={"source": source}))

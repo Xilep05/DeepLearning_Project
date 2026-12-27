@@ -1,0 +1,18 @@
+question,expected,rank,hit@1,hit@2,hit@3,hit@4,hit@5,hit@6,hit@8,reciprocal_rank
+How many classes are there in PathMNIST and what are they?,dataset_pathmnist.md,1,True,True,True,True,True,True,True,1.0
+Where do the test images come from?,dataset_pathmnist.md,6,False,False,False,False,False,True,True,0.16666666666666666
+How many images are in the training set?,dataset_pathmnist.md,2,False,True,True,True,True,True,True,0.5
+What does hematoxylin stain?,he_staining.md,1,True,True,True,True,True,True,True,1.0
+Why do adipose cells look white?,classes/adipose.md,1,True,True,True,True,True,True,True,1.0
+What is in the background class?,classes/background.md,1,True,True,True,True,True,True,True,1.0
+What is debris in histology?,classes/debris.md,1,True,True,True,True,True,True,True,1.0
+How do lymphocytes look in H&E images?,classes/lymphocytes.md,2,False,True,True,True,True,True,True,0.5
+Which cells produce mucus?,classes/mucus.md,1,True,True,True,True,True,True,True,1.0
+How can I distinguish smooth muscle from stroma?,classes/smooth_muscle.md,1,True,True,True,True,True,True,True,1.0
+What do normal colon crypts look like?,classes/normal_mucosa.md,1,True,True,True,True,True,True,True,1.0
+What is desmoplasia?,classes/stroma.md,2,False,True,True,True,True,True,True,0.5
+What changes in tumour glands compared with normal glands?,classes/tumour_epithelium.md,2,False,True,True,True,True,True,True,0.5
+What is Macenko normalisation?,he_staining.md,1,True,True,True,True,True,True,True,1.0
+Is the amount of stroma linked to prognosis?,classes/stroma.md,1,True,True,True,True,True,True,True,1.0
+What was the test F1 score of the baseline?,project_results.md,2,False,True,True,True,True,True,True,0.5
+Which deep learning model was the best?,project_results.md,1,True,True,True,True,True,True,True,1.0
