@@ -43,6 +43,7 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
     models/          Trained weights (not versioned)
     data/            Dataset (not versioned, downloaded automatically)
     reports/         Figures and results
+    deliverables/    Final report (Word, PDF) and PowerPoint presentation
 
 ## Setup (Ubuntu)
 
