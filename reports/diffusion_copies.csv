@@ -1,0 +1,4 @@
+images,n,contrast_median,pixels_median,pixels_suspicious,structure_median,structure_max,structure_suspicious
+generated,90,0.088,0.101,0.211,0.3,0.832,0.056
+real,900,0.111,0.121,0.05,0.256,0.963,0.05
+copies,90,0.115,0.03,0.889,0.966,0.986,0.889
