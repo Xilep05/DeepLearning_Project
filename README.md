@@ -73,8 +73,12 @@ langchain-chroma 1.2.0, langchain-text-splitters 1.2.0, chromadb 1.5.9, gradio 6
 6. `python -m src.generative.evaluate_generated` — generated images (and cVAE reconstructions) classified by the CNN.
    Without the ResNet18 weights: `python -m src.generative.train_judge` (small CNN, ~30 min on CPU), then
    `python -m src.generative.evaluate_generated --with cnn --classifier-path models/judge_small_cnn.pt`
-7. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
-8. `python -m src.app.app` — Gradio demo
+7. `notebooks/generative_diffusion.ipynb` (Colab GPU, ~3 h) → conditional diffusion model `models/diffusion/model.pt`. Then:
+   - `python -m src.generative.evaluate_generated --generator models/diffusion/model.pt` — generated images classified by the CNN
+   - `python -m src.generative.compare_guidance` — class recognised vs variety for guidance 1, 2, 3
+   - `python -m src.generative.check_copies` — closest training image of each generated image
+8. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
+9. `python -m src.app.app` — Gradio demo
 
 ## Getting the trained models without retraining
 
@@ -86,6 +90,13 @@ Put them in `models/` with these names, or retrain them with the steps above:
 | `models/baseline.joblib` | calibrated RBF SVM | `python -m src.baseline.train` |
 | `models/dl_classifier.pt` | ResNet18 fine-tuned | `notebooks/03_dl_classifier.ipynb` |
 | `models/cvae/best.pt` | conditional VAE, β = 1 | `python -m src.generative.train_cvae --epochs 20` |
+| `models/diffusion/model.pt` | conditional diffusion, 24 epochs | `notebooks/generative_diffusion.ipynb` |
+
+The diffusion model (47 MB) can be downloaded from the
+[`diffusion-v1` release](https://github.com/Xilep05/DeepLearning_Project/releases/tag/diffusion-v1):
+
+    mkdir -p models/diffusion
+    curl -L -o models/diffusion/model.pt https://github.com/Xilep05/DeepLearning_Project/releases/download/diffusion-v1/diffusion_model.pt
 
 ## Running the application
 
