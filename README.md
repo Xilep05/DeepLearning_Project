@@ -11,6 +11,13 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 **PathMNIST** (MedMNIST): colon pathology tissue images (H&E staining), 9 classes,
 ~107k RGB images, official train / val / test splits.
 
+- Source: [MedMNIST v2](https://medmnist.com) (Yang et al., Scientific Data, 2023), built from
+  NCT-CRC-HE-100K (train / val) and CRC-VAL-HE-7K (test) by Kather, Halama and Marx
+  ([Zenodo](https://doi.org/10.5281/zenodo.1214456)).
+- Licence: CC BY 4.0.
+- Class labels (0 to 8): adipose, background, debris, lymphocytes, mucus, smooth muscle,
+  normal colon mucosa, cancer-associated stroma, colorectal adenocarcinoma epithelium.
+
 ## Team and responsibilities
 
 | Component | Owner | Branch |
@@ -36,6 +43,7 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
     models/          Trained weights (not versioned)
     data/            Dataset (not versioned, downloaded automatically)
     reports/         Figures and results
+    deliverables/    Final report (Word, PDF) and PowerPoint presentation
 
 ## Setup (Ubuntu)
 
@@ -50,6 +58,11 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
     ollama pull qwen2.5:7b       # LLM (agent + RAG)
     ollama pull all-minilm       # embeddings (all-MiniLM-L6-v2, as in TP5)
 
+Versions used to run the app, the baseline and the cVAE training (Python 3.13): torch 2.15.0,
+torchvision 0.29.2, medmnist 3.0.2, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0,
+scikit-image 0.26.0, joblib 1.6.0, langchain-core 1.9.5, langchain-ollama 1.2.0,
+langchain-chroma 1.2.0, langchain-text-splitters 1.2.0, chromadb 1.5.9, gradio 6.33.1.
+
 ## Reproducing everything (in this order)
 
 1. `notebooks/01_eda.ipynb` — exploratory analysis (downloads the dataset into `data/`)
@@ -57,19 +70,22 @@ Full instructions: [docs/CONSIGNES.md](docs/CONSIGNES.md) — Final presentation
 3. `notebooks/03_dl_classifier.ipynb` (GPU: `03_dl_classifier_colab.ipynb`) → `models/dl_classifier.pt`
 4. `python -m src.generative.beta_search` — choice of β for the cVAE → `reports/cvae_beta_search.csv`
 5. `notebooks/generative_cvae.ipynb` (Colab GPU) or `python -m src.generative.train_cvae --epochs 20` → `models/cvae/best.pt` + `history.csv`
-6. `python -m src.generative.evaluate_generated` — generated images classified by the CNN (`--with baseline` without the CNN weights)
+6. `python -m src.generative.evaluate_generated` — generated images (and cVAE reconstructions) classified by the CNN.
+   Without the ResNet18 weights: `python -m src.generative.train_judge` (small CNN, ~30 min on CPU), then
+   `python -m src.generative.evaluate_generated --with cnn --classifier-path models/judge_small_cnn.pt`
 7. `python -m src.rag.ingest` then `python -m src.rag.evaluate --generate` — RAG index and evaluation
 8. `python -m src.app.app` — Gradio demo
 
 ## Getting the trained models without retraining
 
-The weights are not versioned in Git. The baseline and the cVAE are attached to the GitHub release
-`models-v1`; download them into `models/` (keep the `cvae/` sub-folder):
+The weights are not versioned in Git: they are shared within the team (Teams / Drive).
+Put them in `models/` with these names, or retrain them with the steps above:
 
-    gh release download models-v1 -R Xilep05/DeepLearning_Project -D models
-    mkdir -p models/cvae && mv models/cvae_best.pt models/cvae/best.pt
-
-The ResNet18 weights (`models/dl_classifier.pt`) come from `notebooks/03_dl_classifier.ipynb`.
+| File | Model | Command that produces it |
+| --- | --- | --- |
+| `models/baseline.joblib` | calibrated RBF SVM | `python -m src.baseline.train` |
+| `models/dl_classifier.pt` | ResNet18 fine-tuned | `notebooks/03_dl_classifier.ipynb` |
+| `models/cvae/best.pt` | conditional VAE, β = 1 | `python -m src.generative.train_cvae --epochs 20` |
 
 ## Running the application
 

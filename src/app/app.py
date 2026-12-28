@@ -16,6 +16,7 @@ from src.app.chains import (classify_chain, generate_and_classify_chain, qa_chai
                             format_predictions, run_agent)
 from src.app.components import CLASS_NAMES, ComponentNotReady
 from src.app.examples import get_example_images
+from src.app.scores import get_scores_table
 
 
 # ---------------------------------------------------------------------------
@@ -99,6 +100,8 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
         classify_btn = gr.Button("Classer", variant="primary")
         classify_txt = gr.Markdown()
         classify_btn.click(on_classify, img_in, [baseline_out, cnn_out, classify_txt])
+        with gr.Accordion("Performances des deux modèles", open=True):
+            gr.Markdown(get_scores_table())
 
     with gr.Tab("2. Génération + classement"):
         prompt_in = gr.Textbox(label="Prompt", placeholder="ex : Génère une image de lymphocytes")
