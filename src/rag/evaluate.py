@@ -16,7 +16,7 @@ import pandas as pd
 
 from src.rag.config import ROOT, TOP_K
 
-K_VALUES = [1, 2, 3, 5, 8]
+K_VALUES = [1, 2, 3, 4, 5, 6, 8]
 
 # (question, document qui contient la réponse, mots-clés attendus dans la réponse)
 TEST_QUESTIONS = [
@@ -58,6 +58,12 @@ def retrieval_experiment():
     print("\nHit rate en fonction de k :")
     for k in K_VALUES:
         print(f"  k = {k} : {df[f'hit@{k}'].mean():.0%}")
+
+    df["reciprocal_rank"] = (
+        1 / pd.to_numeric(df["rank"], errors="coerce")
+    ).fillna(0)
+
+    print(f"Source-based MRR@8: {df['reciprocal_rank'].mean():.4f}")
     return df
 
 
@@ -77,8 +83,14 @@ def generation_experiment():
             "answer_with_rag": with_rag,
         })
     df = pd.DataFrame(rows)
-    print(f"\nRéponses correctes sans RAG : {df['correct_without_rag'].mean():.0%}")
-    print(f"Réponses correctes avec RAG (k = {TOP_K}) : {df['correct_with_rag'].mean():.0%}")
+    print(
+        f"\nKeyword match rate without RAG: "
+        f"{df['correct_without_rag'].mean():.0%}"
+    )
+    print(
+        f"Keyword match rate with RAG (k={TOP_K}): "
+        f"{df['correct_with_rag'].mean():.0%}"
+    )
     return df
 
 

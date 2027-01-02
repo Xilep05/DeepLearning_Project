@@ -126,6 +126,28 @@ LangChain orchestration is in `src/app/chains.py`, the Gradio UI in `src/app/app
 - Pipeline (`src/rag/`): documents split into chunks of 800 characters, embedded with `all-minilm`, stored in Chroma (cosine similarity); the top 4 chunks are given to `qwen2.5:7b` with the question.
 - Evaluation: `python -m src.rag.evaluate` (retrieval hit rate for k = 1, 2, 3, 5, 8) and `python -m src.rag.evaluate --generate` (answers without vs with RAG). Results are saved in `reports/`.
 
+### RAG optimisation and evaluation
+
+Experiments are documented in notebooks/04_rag.ipynb.
+
+A grid search compared 63 retrieval configurations using
+different chunk sizes, overlaps and top-k values.
+
+The final configuration (800 characters, 100-character
+overlap, k=4) was selected based on generation quality.
+
+On eight additional questions with Qwen2.5:1.5b,
+the initial RAG configuration achieved 7/8 fully correct
+answers, compared with 1/8 without RAG and 5/8 with
+the alternative retrieval configuration.
+
+These results are based on a small evaluation set and
+should not be interpreted as general benchmark performance.
+
+The default LLM remains qwen2.5:7b.
+A lighter model can be selected through the
+PATHMNIST_LLM_MODEL environment variable.
+
 ## Shared conventions
 
 - Image resolution: **64×64** for all components (`IMG_SIZE` in `src/data.py`)

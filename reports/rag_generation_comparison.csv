@@ -1,0 +1,430 @@
+question,method,answer,context,generation_time,llm_model,review,fully_correct
+What was the original image resolution before resizing?,Without RAG,The original image resolution of the PathMNIST dataset was 28x28 pixels.,,3.263258900027722,qwen2.5:1.5b,incorrect,False
+What was the original image resolution before resizing?,RAG Initial,The original image resolution was 224x224 pixels.,"[project_results.md]
+## Generative model
+A class-conditional variational autoencoder (cVAE) generates 64x64 images of a requested class. Generated images are passed through the classifiers to check whether the requested class is recognised.
+
+[project_results.md]
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[dataset_pathmnist.md]
+## Splits used in MedMNIST
+- Train: 89,996 images and validation: 10,004 images. Both come from NCT-CRC-HE-100K (random 9:1 split at the patch level).
+- Test: 7,180 images, the whole CRC-VAL-HE-7K set.
+The original patches were resized. In this project we use the 64x64 version (MedMNIST+ offers 28, 64, 128 and 224 pixels). The dataset licence is CC BY 4.0.
+
+## The 9 classes (label id: name, abbreviation)
+0: adipose (ADI), 1: background (BACK), 2: debris (DEB), 3: lymphocytes (LYM), 4: mucus (MUC), 5: smooth muscle (MUS), 6: normal colon mucosa (NORM), 7: cancer-associated stroma (STR), 8: colorectal adenocarcinoma epithelium (TUM).
+
+[dataset_pathmnist.md]
+## Origin of the images
+PathMNIST is built from two public datasets released by Kather, Halama and Marx (Zenodo, 2018, DOI 10.5281/zenodo.1214456), used in Kather et al., ""Predicting survival from colorectal cancer histology slides using deep learning: a retrospective multicenter study"", PLOS Medicine, 2019.
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's method.",5.325078899972141,qwen2.5:1.5b,correct,True
+What was the original image resolution before resizing?,RAG Optimised,The original image resolution was 224x224 pixels.,"[dataset_pathmnist.md]
+## Splits used in MedMNIST
+- Train: 89,996 images and validation: 10,004 images. Both come from NCT-CRC-HE-100K (random 9:1 split at the patch level).
+- Test: 7,180 images, the whole CRC-VAL-HE-7K set.
+The original patches were resized. In this project we use the 64x64 version (MedMNIST+ offers 28, 64, 128 and 224 pixels). The dataset licence is CC BY 4.0.
+
+[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+
+[project_results.md]
+- Channel statistics on train (pixels in [0, 1]): mean R/G/B = 0.7405 / 0.5330 / 0.7058, std = 0.1404 / 0.1952 / 0.1388. They are far from ImageNet statistics, so the project normalises with dataset-specific values.
+
+[project_results.md]
+## Generative model
+A class-conditional variational autoencoder (cVAE) generates 64x64 images of a requested class. Generated images are passed through the classifiers to check whether the requested class is recognised.
+
+[dataset_pathmnist.md]
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's
+
+[project_results.md]
+## Deep learning classifier (notebooks/03_dl_classifier.ipynb)
+- Models compared: a small CNN trained from scratch (3 convolution blocks, global average pooling, dropout), ResNet18 with a frozen ImageNet backbone, and ResNet18 fully fine-tuned.
+
+[project_results.md]
+## Traditional machine learning baseline (notebooks/02_baseline.ipynb)
+- Hand-crafted features: colour (RGB moments + HSV histograms, 54 values), LBP texture at 2 scales (28), GLCM texture (18). HOG was tested but rejected (orientation-dependent, almost no gain for 4 times more dimensions). Raw 8x8 pixels only reach a macro F1 of 0.50.
+
+[dataset_pathmnist.md]
+## Origin of the images
+PathMNIST is built from two public datasets released by Kather, Halama and Marx (Zenodo, 2018, DOI 10.5281/zenodo.1214456), used in Kather et al., ""Predicting survival from colorectal cancer histology slides using deep learning: a retrospective multicenter study"", PLOS Medicine, 2019.",6.171584099996835,qwen2.5:1.5b,correct,True
+Which tissue class has the highest internal variability?,Without RAG,"The internal variability of the tissue class with the highest variability in the PathMNIST dataset is the ""neuroendocrine"" tissue class.",,1.2821926998440176,qwen2.5:1.5b,incorrect,False
+Which tissue class has the highest internal variability?,RAG Initial,Smooth muscle (MUS) has the highest internal variability.,"[classes/smooth_muscle.md]
+# Class 5 — Smooth muscle (MUS)
+
+Smooth muscle forms the muscular layers of the bowel wall (muscularis mucosae and muscularis propria), which move content along the intestine. Smooth muscle cells are long, spindle-shaped cells with elongated, cigar-shaped nuclei and pink cytoplasm.
+
+Appearance in PathMNIST: pink tissue made of elongated fibres organised in parallel bundles, with elongated nuclei.
+
+Possible confusions: cancer-associated stroma. Both are pink and fibrous; it is the least separated pair of classes in pixel space (separation index 0.15 in the EDA). Muscle has more regular, parallel bundles and more cytoplasm; stroma is looser, wavier and more disorganised.
+
+[project_results.md]
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[classes/tumour_epithelium.md]
+# Class 8 — Colorectal adenocarcinoma epithelium (TUM)
+
+This class contains the cancer cells themselves: malignant glandular epithelium of a colorectal adenocarcinoma. Compared with normal mucosa, the glands are irregular, crowded, fused or cribriform, and the nuclei are larger, darker, elongated and stacked (loss of polarity). Goblet cells are reduced. Necrotic debris is often seen inside the glands.
+
+Appearance in PathMNIST: dense, disorganised tissue with crowded purple nuclei and irregular glands. It is the largest class of the training set (12,885 images, 14.3%).
+
+Possible confusions: normal mucosa (also glandular), lymphocytes (also many dark nuclei) and, on the test set, mucus.
+
+[classes/adipose.md]
+# Class 0 — Adipose tissue (ADI)
+
+Adipose tissue is fat. In the colon it is found mainly in the submucosa and in the fat around the bowel. Fat cells (adipocytes) are large, round cells filled with one lipid droplet. The lipid is dissolved during slide preparation, so in H&E each cell looks like a large empty white space surrounded by a thin pink membrane, with a flat nucleus pushed to the edge.
+
+Appearance in PathMNIST: very bright, mostly white patches with a fine pink ""chicken-wire"" network. It is the brightest class (mean brightness around 0.81 in this project's EDA) and one of the easiest to recognise.",5.330735200084746,qwen2.5:1.5b,incorrect,False
+Which tissue class has the highest internal variability?,RAG Optimised,"The tissue class with the highest internal variability is smooth muscle, as it is the least separated pair in pixel space with a separation index of 0.15.","[project_results.md]
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[classes/smooth_muscle.md]
+Possible confusions: cancer-associated stroma. Both are pink and fibrous; it is the least separated pair of classes in pixel space (separation index 0.15 in the EDA). Muscle has more regular, parallel bundles and more cytoplasm; stroma is looser, wavier and more disorganised.
+
+[classes/tumour_epithelium.md]
+Appearance in PathMNIST: dense, disorganised tissue with crowded purple nuclei and irregular glands. It is the largest class of the training set (12,885 images, 14.3%).
+
+Possible confusions: normal mucosa (also glandular), lymphocytes (also many dark nuclei) and, on the test set, mucus.
+
+[classes/stroma.md]
+Appearance in PathMNIST: pink fibrous tissue with wavy, elongated fibres and scattered spindle-shaped nuclei. It is one of the most homogeneous classes.
+
+Possible confusions: smooth muscle (least separated pair, index 0.15 in pixel space; 15% of test stroma predicted as muscle by the baseline) and normal mucosa.
+
+[colorectal_cancer.md]
+## Why tissue classification matters
+
+[dataset_pathmnist.md]
+## The 9 classes (label id: name, abbreviation)
+0: adipose (ADI), 1: background (BACK), 2: debris (DEB), 3: lymphocytes (LYM), 4: mucus (MUC), 5: smooth muscle (MUS), 6: normal colon mucosa (NORM), 7: cancer-associated stroma (STR), 8: colorectal adenocarcinoma epithelium (TUM).
+
+[classes/tumour_epithelium.md]
+This class contains the cancer cells themselves: malignant glandular epithelium of a colorectal adenocarcinoma. Compared with normal mucosa, the glands are irregular, crowded, fused or cribriform, and the nuclei are larger, darker, elongated and stacked (loss of polarity). Goblet cells are reduced. Necrotic debris is often seen inside the glands.
+
+[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.",5.782954700058326,qwen2.5:1.5b,incorrect,False
+Which geometric augmentations are suitable for tissue images?,Without RAG,"Geometric augmentations suitable for tissue images include rotations, translations, and scaling.",,0.8126326999627054,qwen2.5:1.5b,partial,False
+Which geometric augmentations are suitable for tissue images?,RAG Initial,Flips and 90-degree rotations are suitable geometric augmentations for tissue images.,"[project_results.md]
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[dataset_pathmnist.md]
+## Origin of the images
+PathMNIST is built from two public datasets released by Kather, Halama and Marx (Zenodo, 2018, DOI 10.5281/zenodo.1214456), used in Kather et al., ""Predicting survival from colorectal cancer histology slides using deep learning: a retrospective multicenter study"", PLOS Medicine, 2019.
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's method.
+
+[dataset_pathmnist.md]
+# The PathMNIST dataset
+
+## What it is
+PathMNIST is one of the 2D datasets of the MedMNIST collection (Yang et al., ""MedMNIST v2: A large-scale lightweight benchmark for 2D and 3D biomedical image classification"", Scientific Data, 2023). It contains RGB image patches of colorectal histology slides stained with hematoxylin and eosin (H&E). The task is multi-class classification into 9 tissue types.
+
+[he_staining.md]
+## Stain variation and normalisation
+Colours vary between laboratories, scanners and staining protocols. This ""domain shift"" is one of the main difficulties of computational pathology: a model trained on one centre can fail on images from another. Macenko's method (2009) estimates the hematoxylin and eosin colour vectors of each image and maps them to a reference, which reduces this variation. Colour augmentation during training (random changes in brightness, contrast, saturation and hue) is another common way to make models more robust.",5.210098400013521,qwen2.5:1.5b,correct,True
+Which geometric augmentations are suitable for tissue images?,RAG Optimised,Flips and 90-degree rotations are valid augmentations for tissue images.,"[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+
+[dataset_pathmnist.md]
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's
+
+[project_results.md]
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[classes/stroma.md]
+Appearance in PathMNIST: pink fibrous tissue with wavy, elongated fibres and scattered spindle-shaped nuclei. It is one of the most homogeneous classes.
+
+Possible confusions: smooth muscle (least separated pair, index 0.15 in pixel space; 15% of test stroma predicted as muscle by the baseline) and normal mucosa.
+
+[he_staining.md]
+Colours vary between laboratories, scanners and staining protocols. This ""domain shift"" is one of the main difficulties of computational pathology: a model trained on one centre can fail on images from another. Macenko's method (2009) estimates the hematoxylin and eosin colour vectors of each image and maps them to a reference, which reduces this variation. Colour augmentation during training
+
+[classes/normal_mucosa.md]
+Appearance in PathMNIST: well-organised glandular structures, round or tubular crypts in cross-section, with regularly aligned cells. It is the smallest class in the training set (7,886 images).
+
+[dataset_pathmnist.md]
+# The PathMNIST dataset
+
+## What it is
+PathMNIST is one of the 2D datasets of the MedMNIST collection (Yang et al., ""MedMNIST v2: A large-scale lightweight benchmark for 2D and 3D biomedical image classification"", Scientific Data, 2023). It contains RGB image patches of colorectal histology slides stained with hematoxylin and eosin (H&E). The task is multi-class classification into 9 tissue types.
+
+[dataset_pathmnist.md]
+## Origin of the images
+PathMNIST is built from two public datasets released by Kather, Halama and Marx (Zenodo, 2018, DOI 10.5281/zenodo.1214456), used in Kather et al., ""Predicting survival from colorectal cancer histology slides using deep learning: a retrospective multicenter study"", PLOS Medicine, 2019.",5.130171099910513,qwen2.5:1.5b,correct,True
+What is the class imbalance ratio on the test set and which evaluation metric is preferred?,Without RAG,The class imbalance ratio on the test set is 1:1. The preferred evaluation metric is accuracy.,,0.9242427998688072,qwen2.5:1.5b,incorrect,False
+What is the class imbalance ratio on the test set and which evaluation metric is preferred?,RAG Initial,"The test set has a class imbalance ratio of 3.95, and the macro-averaged F1 is the preferred evaluation metric.","[project_results.md]
+## Exploratory data analysis (notebooks/01_eda.ipynb)
+- Train/val class imbalance is moderate (largest/smallest ratio 1.63); the test set is more imbalanced (ratio 3.95). Macro-averaged F1 is therefore the main metric.
+- Channel statistics on train (pixels in [0, 1]): mean R/G/B = 0.7405 / 0.5330 / 0.7058, std = 0.1404 / 0.1952 / 0.1388. They are far from ImageNet statistics, so the project normalises with dataset-specific values.
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+
+[dataset_pathmnist.md]
+## Why the test set is harder
+Train and validation come from the same source and the same patients can appear in both, so validation scores are optimistic. The test set comes from different patients and has different class proportions (more adipose, mucus and tumour; less debris, stroma and muscle) and a different appearance for some classes. Scores on the test set measure generalisation to new data.
+
+[project_results.md]
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[project_results.md]
+## Traditional machine learning baseline (notebooks/02_baseline.ipynb)
+- Hand-crafted features: colour (RGB moments + HSV histograms, 54 values), LBP texture at 2 scales (28), GLCM texture (18). HOG was tested but rejected (orientation-dependent, almost no gain for 4 times more dimensions). Raw 8x8 pixels only reach a macro F1 of 0.50.
+- Classifiers compared on validation: logistic regression (0.93), random forest (0.96), gradient boosting (0.98), SVM with RBF kernel (best: C = 100, macro F1 0.984).
+- Final model: RBF SVM with Platt calibration. Validation macro F1 0.984; test macro F1 0.748, accuracy 0.774.",5.662042199866846,qwen2.5:1.5b,correct,True
+What is the class imbalance ratio on the test set and which evaluation metric is preferred?,RAG Optimised,"The class imbalance ratio on the test set is 3.95, and the macro-averaged F1 is the main metric preferred.","[project_results.md]
+## Exploratory data analysis (notebooks/01_eda.ipynb)
+- Train/val class imbalance is moderate (largest/smallest ratio 1.63); the test set is more imbalanced (ratio 3.95). Macro-averaged F1 is therefore the main metric.
+
+[dataset_pathmnist.md]
+Train and validation come from the same source and the same patients can appear in both, so validation scores are optimistic. The test set comes from different patients and has different class proportions (more adipose, mucus and tumour; less debris, stroma and muscle) and a different appearance for some classes. Scores on the test set measure generalisation to new data.
+
+[project_results.md]
+- Classifiers compared on validation: logistic regression (0.93), random forest (0.96), gradient boosting (0.98), SVM with RBF kernel (best: C = 100, macro F1 0.984).
+- Final model: RBF SVM with Platt calibration. Validation macro F1 0.984; test macro F1 0.748, accuracy 0.774.
+
+[classes/debris.md]
+Possible confusions: background (especially on the test set, where debris has a more saturated violet colour), normal mucosa (similar in pixel space, separation index 0.29 in the EDA) and mucus. Debris is the smallest class of the test set (339 images, 4.7%) and the hardest one for the baseline (test F1 0.47).
+
+[dataset_pathmnist.md]
+## Why the test set is harder
+
+[classes/mucus.md]
+Possible confusions: on the test set, mucus was often predicted as tumour epithelium (18%) or normal mucosa (10%) by the baseline, probably because test patches contain more cells and a different colour.
+
+[dataset_pathmnist.md]
+## The 9 classes (label id: name, abbreviation)
+0: adipose (ADI), 1: background (BACK), 2: debris (DEB), 3: lymphocytes (LYM), 4: mucus (MUC), 5: smooth muscle (MUS), 6: normal colon mucosa (NORM), 7: cancer-associated stroma (STR), 8: colorectal adenocarcinoma epithelium (TUM).
+
+[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.",5.110514499945566,qwen2.5:1.5b,correct,True
+Which colour properties can be modified during augmentation?,Without RAG,"During augmentation, color properties such as brightness, contrast, and saturation can be modified.",,0.7818541000597179,qwen2.5:1.5b,partial,False
+Which colour properties can be modified during augmentation?,RAG Initial,"Brightness, contrast, saturation, and hue can be modified during augmentation.","[he_staining.md]
+## Stain variation and normalisation
+Colours vary between laboratories, scanners and staining protocols. This ""domain shift"" is one of the main difficulties of computational pathology: a model trained on one centre can fail on images from another. Macenko's method (2009) estimates the hematoxylin and eosin colour vectors of each image and maps them to a reference, which reduces this variation. Colour augmentation during training (random changes in brightness, contrast, saturation and hue) is another common way to make models more robust.
+
+[project_results.md]
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[he_staining.md]
+## What this means for the images
+- Purple and dark areas mean many nuclei: lymphocytes, tumour epithelium, normal glands, debris.
+- Pink areas mean cytoplasm and fibres: smooth muscle, stroma.
+- Pale, almost white areas mean fat (adipose) or empty glass.
+- Mucus looks pale blue-grey to light pink, with a wispy texture and few nuclei.
+In PathMNIST the mean pixel values are high for red and blue and lower for green, which is the typical signature of H&E (both dyes absorb green light).
+
+[classes/background.md]
+# Class 1 — Background (BACK)
+
+Background patches contain no useful tissue: empty glass, slide background, out-of-focus areas, dust, ink or other artefacts. In real pipelines this class is used to ignore areas of the slide that should not be analysed.
+
+Appearance in PathMNIST: very heterogeneous. Some patches are uniform dark grey or purple, others are almost white, others contain dark artefacts or scattered fragments. In this project's EDA it was by far the most variable class (about twice the within-class spread of any other class) and its brightness ranged from almost black to almost white.
+
+Possible confusions: debris on the external test set (46% of test debris was predicted as background by the baseline), and adipose for pale patches.",4.146143899997696,qwen2.5:1.5b,correct,True
+Which colour properties can be modified during augmentation?,RAG Optimised,"Brightness, contrast, saturation, and hue can be modified during augmentation.","[he_staining.md]
+Colours vary between laboratories, scanners and staining protocols. This ""domain shift"" is one of the main difficulties of computational pathology: a model trained on one centre can fail on images from another. Macenko's method (2009) estimates the hematoxylin and eosin colour vectors of each image and maps them to a reference, which reduces this variation. Colour augmentation during training
+
+[he_staining.md]
+(random changes in brightness, contrast, saturation and hue) is another common way to make models more robust.
+
+[he_staining.md]
+In PathMNIST the mean pixel values are high for red and blue and lower for green, which is the typical signature of H&E (both dyes absorb green light).
+
+[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+
+[classes/background.md]
+Appearance in PathMNIST: very heterogeneous. Some patches are uniform dark grey or purple, others are almost white, others contain dark artefacts or scattered fragments. In this project's EDA it was by far the most variable class (about twice the within-class spread of any other class) and its brightness ranged from almost black to almost white.
+
+[classes/adipose.md]
+Appearance in PathMNIST: very bright, mostly white patches with a fine pink ""chicken-wire"" network. It is the brightest class (mean brightness around 0.81 in this project's EDA) and one of the easiest to recognise.
+
+[project_results.md]
+## Traditional machine learning baseline (notebooks/02_baseline.ipynb)
+- Hand-crafted features: colour (RGB moments + HSV histograms, 54 values), LBP texture at 2 scales (28), GLCM texture (18). HOG was tested but rejected (orientation-dependent, almost no gain for 4 times more dimensions). Raw 8x8 pixels only reach a macro F1 of 0.50.
+
+[classes/lymphocytes.md]
+Appearance in PathMNIST: densely packed, small, round, dark purple nuclei with a regular granular texture. Very characteristic.
+
+Possible confusions: tumour epithelium, which also has many dark nuclei (separation index 0.19 in pixel space). Texture features (LBP, GLCM) separate them well: lymphocytes generalise best of all classes on the test set (baseline test F1 0.97).",4.285210800124332,qwen2.5:1.5b,correct,True
+Were corrupted or duplicate images found during the EDA?,Without RAG,"No, the PathMNIST dataset does not contain corrupted or duplicate images.",,0.6853789000306278,qwen2.5:1.5b,correct,True
+Were corrupted or duplicate images found during the EDA?,RAG Initial,No corrupted or duplicate images were found during the EDA.,"[project_results.md]
+## Exploratory data analysis (notebooks/01_eda.ipynb)
+- Train/val class imbalance is moderate (largest/smallest ratio 1.63); the test set is more imbalanced (ratio 3.95). Macro-averaged F1 is therefore the main metric.
+- Channel statistics on train (pixels in [0, 1]): mean R/G/B = 0.7405 / 0.5330 / 0.7058, std = 0.1404 / 0.1952 / 0.1388. They are far from ImageNet statistics, so the project normalises with dataset-specific values.
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+
+[project_results.md]
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[classes/background.md]
+# Class 1 — Background (BACK)
+
+Background patches contain no useful tissue: empty glass, slide background, out-of-focus areas, dust, ink or other artefacts. In real pipelines this class is used to ignore areas of the slide that should not be analysed.
+
+Appearance in PathMNIST: very heterogeneous. Some patches are uniform dark grey or purple, others are almost white, others contain dark artefacts or scattered fragments. In this project's EDA it was by far the most variable class (about twice the within-class spread of any other class) and its brightness ranged from almost black to almost white.
+
+Possible confusions: debris on the external test set (46% of test debris was predicted as background by the baseline), and adipose for pale patches.
+
+[classes/debris.md]
+# Class 2 — Debris (DEB)
+
+Debris is made of necrotic material: dead cells, fragments of nuclei (karyorrhexis), and cell remains, often mixed with inflammatory cells. In colorectal cancer, ""dirty necrosis"" inside tumour glands is a classic feature of adenocarcinoma.
+
+Appearance in PathMNIST: a disorganised mix of pink and purple fragments with no clear structure. Intra-class variability is high.
+
+Possible confusions: background (especially on the test set, where debris has a more saturated violet colour), normal mucosa (similar in pixel space, separation index 0.29 in the EDA) and mucus. Debris is the smallest class of the test set (339 images, 4.7%) and the hardest one for the baseline (test F1 0.47).",3.661415500100702,qwen2.5:1.5b,correct,True
+Were corrupted or duplicate images found during the EDA?,RAG Optimised,No corrupted or duplicate images were found during the EDA.,"[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+
+[classes/debris.md]
+Possible confusions: background (especially on the test set, where debris has a more saturated violet colour), normal mucosa (similar in pixel space, separation index 0.29 in the EDA) and mucus. Debris is the smallest class of the test set (339 images, 4.7%) and the hardest one for the baseline (test F1 0.47).
+
+[classes/background.md]
+Possible confusions: debris on the external test set (46% of test debris was predicted as background by the baseline), and adipose for pale patches.
+
+[dataset_pathmnist.md]
+## Origin of the images
+PathMNIST is built from two public datasets released by Kather, Halama and Marx (Zenodo, 2018, DOI 10.5281/zenodo.1214456), used in Kather et al., ""Predicting survival from colorectal cancer histology slides using deep learning: a retrospective multicenter study"", PLOS Medicine, 2019.
+
+[project_results.md]
+## Generative model
+A class-conditional variational autoencoder (cVAE) generates 64x64 images of a requested class. Generated images are passed through the classifiers to check whether the requested class is recognised.
+
+[dataset_pathmnist.md]
+## Splits used in MedMNIST
+- Train: 89,996 images and validation: 10,004 images. Both come from NCT-CRC-HE-100K (random 9:1 split at the patch level).
+- Test: 7,180 images, the whole CRC-VAL-HE-7K set.
+The original patches were resized. In this project we use the 64x64 version (MedMNIST+ offers 28, 64, 128 and 224 pixels). The dataset licence is CC BY 4.0.
+
+[project_results.md]
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[dataset_pathmnist.md]
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's",4.97014439990744,qwen2.5:1.5b,correct,True
+Compare the original pathology patch resolution with the resolution of images generated by the cVAE.,Without RAG,The original pathology patch resolution is typically 200x200 pixels. The images generated by the cVAE have a resolution of 256x256 pixels.,,1.511722199851647,qwen2.5:1.5b,incorrect,False
+Compare the original pathology patch resolution with the resolution of images generated by the cVAE.,RAG Initial,"The original pathology patch resolution is 224x224 pixels, while the images generated by the cVAE are 64x64 pixels.","[dataset_pathmnist.md]
+## Origin of the images
+PathMNIST is built from two public datasets released by Kather, Halama and Marx (Zenodo, 2018, DOI 10.5281/zenodo.1214456), used in Kather et al., ""Predicting survival from colorectal cancer histology slides using deep learning: a retrospective multicenter study"", PLOS Medicine, 2019.
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's method.
+
+[dataset_pathmnist.md]
+- CRC-VAL-HE-7K: 7,180 patches from 50 patients with colorectal adenocarcinoma, with no patient overlap with NCT-CRC-HE-100K. It is used as an independent external test set.
+
+[he_staining.md]
+## Stain variation and normalisation
+Colours vary between laboratories, scanners and staining protocols. This ""domain shift"" is one of the main difficulties of computational pathology: a model trained on one centre can fail on images from another. Macenko's method (2009) estimates the hematoxylin and eosin colour vectors of each image and maps them to a reference, which reduces this variation. Colour augmentation during training (random changes in brightness, contrast, saturation and hue) is another common way to make models more robust.
+
+[dataset_pathmnist.md]
+## Splits used in MedMNIST
+- Train: 89,996 images and validation: 10,004 images. Both come from NCT-CRC-HE-100K (random 9:1 split at the patch level).
+- Test: 7,180 images, the whole CRC-VAL-HE-7K set.
+The original patches were resized. In this project we use the 64x64 version (MedMNIST+ offers 28, 64, 128 and 224 pixels). The dataset licence is CC BY 4.0.
+
+## The 9 classes (label id: name, abbreviation)
+0: adipose (ADI), 1: background (BACK), 2: debris (DEB), 3: lymphocytes (LYM), 4: mucus (MUC), 5: smooth muscle (MUS), 6: normal colon mucosa (NORM), 7: cancer-associated stroma (STR), 8: colorectal adenocarcinoma epithelium (TUM).",6.1306017998140305,qwen2.5:1.5b,correct,True
+Compare the original pathology patch resolution with the resolution of images generated by the cVAE.,RAG Optimised,"The original pathology patch resolution is 224x224 pixels, while the images generated by the cVAE have a resolution of 256x256 pixels.","[dataset_pathmnist.md]
+- NCT-CRC-HE-100K: 100,000 non-overlapping patches manually extracted from 86 H&E stained slides of formalin-fixed paraffin-embedded (FFPE) tissue, from the NCT Biobank (National Center for Tumor Diseases, Heidelberg) and the pathology archive of the University Medical Center Mannheim (Germany). Original patches are 224x224 pixels at 0.5 microns per pixel and are colour-normalised with Macenko's
+
+[project_results.md]
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+
+[dataset_pathmnist.md]
+- CRC-VAL-HE-7K: 7,180 patches from 50 patients with colorectal adenocarcinoma, with no patient overlap with NCT-CRC-HE-100K. It is used as an independent external test set.
+
+[he_staining.md]
+Colours vary between laboratories, scanners and staining protocols. This ""domain shift"" is one of the main difficulties of computational pathology: a model trained on one centre can fail on images from another. Macenko's method (2009) estimates the hematoxylin and eosin colour vectors of each image and maps them to a reference, which reduces this variation. Colour augmentation during training
+
+[colorectal_cancer.md]
+Splitting a slide into tissue types (""tissue decomposition"") lets pathologists and algorithms measure the tumour microenvironment: how much tumour, stroma, immune cells or necrosis is present. In Kather et al. (PLOS Medicine, 2019), a CNN trained on the NCT-CRC-HE-100K classes was used to compute a ""deep stroma score"" from slides, which was associated with patient survival. Lymphocyte
+
+[project_results.md]
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[classes/adipose.md]
+Possible confusions: background (both are pale) and, on the external test set, smooth muscle. In this project, about a third of test adipose patches were predicted as smooth muscle by the feature-based baseline, because the test images differ in colour.
+
+Clinical note: tumour cells invading the surrounding fat is a sign of advanced local spread.
+
+[classes/background.md]
+Possible confusions: debris on the external test set (46% of test debris was predicted as background by the baseline), and adipose for pale patches.",6.134050499880686,qwen2.5:1.5b,partial,False
+"Which tissue class is the brightest, and what does mucus look like in H&E images?",Without RAG,"The tissue class that is the brightest in the PathMNIST dataset is epithelial. Mucus in H&E images typically appears as a clear, transparent, or slightly cloudy area, often with a slightly darker background.",,1.6464742000680417,qwen2.5:1.5b,incorrect,False
+"Which tissue class is the brightest, and what does mucus look like in H&E images?",RAG Initial,"The brightest tissue class in PathMNIST is Class 0 — Adipose tissue (ADI). In H&E images, mucus appears as pale pink, lilac, or blue-grey areas with a wavy, fibrillar, or wispy texture and very few nuclei.","[classes/mucus.md]
+# Class 4 — Mucus (MUC)
+
+Mucus is the gel produced by goblet cells of the colon mucosa to protect and lubricate the bowel. Mucinous adenocarcinomas produce large pools of extracellular mucus in which tumour cells can float.
+
+Appearance in PathMNIST: pale pink, lilac or blue-grey areas with a wavy, fibrillar or wispy texture and very few nuclei.
+
+Possible confusions: on the test set, mucus was often predicted as tumour epithelium (18%) or normal mucosa (10%) by the baseline, probably because test patches contain more cells and a different colour.
+
+[classes/adipose.md]
+# Class 0 — Adipose tissue (ADI)
+
+Adipose tissue is fat. In the colon it is found mainly in the submucosa and in the fat around the bowel. Fat cells (adipocytes) are large, round cells filled with one lipid droplet. The lipid is dissolved during slide preparation, so in H&E each cell looks like a large empty white space surrounded by a thin pink membrane, with a flat nucleus pushed to the edge.
+
+Appearance in PathMNIST: very bright, mostly white patches with a fine pink ""chicken-wire"" network. It is the brightest class (mean brightness around 0.81 in this project's EDA) and one of the easiest to recognise.
+
+[classes/smooth_muscle.md]
+# Class 5 — Smooth muscle (MUS)
+
+Smooth muscle forms the muscular layers of the bowel wall (muscularis mucosae and muscularis propria), which move content along the intestine. Smooth muscle cells are long, spindle-shaped cells with elongated, cigar-shaped nuclei and pink cytoplasm.
+
+Appearance in PathMNIST: pink tissue made of elongated fibres organised in parallel bundles, with elongated nuclei.
+
+Possible confusions: cancer-associated stroma. Both are pink and fibrous; it is the least separated pair of classes in pixel space (separation index 0.15 in the EDA). Muscle has more regular, parallel bundles and more cytoplasm; stroma is looser, wavier and more disorganised.
+
+[classes/tumour_epithelium.md]
+# Class 8 — Colorectal adenocarcinoma epithelium (TUM)
+
+This class contains the cancer cells themselves: malignant glandular epithelium of a colorectal adenocarcinoma. Compared with normal mucosa, the glands are irregular, crowded, fused or cribriform, and the nuclei are larger, darker, elongated and stacked (loss of polarity). Goblet cells are reduced. Necrotic debris is often seen inside the glands.
+
+Appearance in PathMNIST: dense, disorganised tissue with crowded purple nuclei and irregular glands. It is the largest class of the training set (12,885 images, 14.3%).
+
+Possible confusions: normal mucosa (also glandular), lymphocytes (also many dark nuclei) and, on the test set, mucus.",7.104126299964264,qwen2.5:1.5b,correct,True
+"Which tissue class is the brightest, and what does mucus look like in H&E images?",RAG Optimised,"The tissue class with the brightest appearance in H&E images is mucus (MUC). Mucus appears as pale pink, lilac, or blue-grey areas with a wavy, fibrillar, or wispy texture and very few nuclei.","[classes/mucus.md]
+# Class 4 — Mucus (MUC)
+
+Mucus is the gel produced by goblet cells of the colon mucosa to protect and lubricate the bowel. Mucinous adenocarcinomas produce large pools of extracellular mucus in which tumour cells can float.
+
+Appearance in PathMNIST: pale pink, lilac or blue-grey areas with a wavy, fibrillar or wispy texture and very few nuclei.
+
+[classes/mucus.md]
+Possible confusions: on the test set, mucus was often predicted as tumour epithelium (18%) or normal mucosa (10%) by the baseline, probably because test patches contain more cells and a different colour.
+
+[project_results.md]
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+[classes/tumour_epithelium.md]
+Appearance in PathMNIST: dense, disorganised tissue with crowded purple nuclei and irregular glands. It is the largest class of the training set (12,885 images, 14.3%).
+
+Possible confusions: normal mucosa (also glandular), lymphocytes (also many dark nuclei) and, on the test set, mucus.
+
+[classes/debris.md]
+Possible confusions: background (especially on the test set, where debris has a more saturated violet colour), normal mucosa (similar in pixel space, separation index 0.29 in the EDA) and mucus. Debris is the smallest class of the test set (339 images, 4.7%) and the hardest one for the baseline (test F1 0.47).
+
+[classes/adipose.md]
+# Class 0 — Adipose tissue (ADI)
+
+Adipose tissue is fat. In the colon it is found mainly in the submucosa and in the fat around the bowel. Fat cells (adipocytes) are large, round cells filled with one lipid droplet. The lipid is dissolved during slide preparation, so in H&E each cell looks like a large empty white space surrounded by a thin pink membrane, with a flat nucleus pushed to the edge.
+
+[classes/tumour_epithelium.md]
+This class contains the cancer cells themselves: malignant glandular epithelium of a colorectal adenocarcinoma. Compared with normal mucosa, the glands are irregular, crowded, fused or cribriform, and the nuclei are larger, darker, elongated and stacked (loss of polarity). Goblet cells are reduced. Necrotic debris is often seen inside the glands.
+
+[dataset_pathmnist.md]
+## The 9 classes (label id: name, abbreviation)
+0: adipose (ADI), 1: background (BACK), 2: debris (DEB), 3: lymphocytes (LYM), 4: mucus (MUC), 5: smooth muscle (MUS), 6: normal colon mucosa (NORM), 7: cancer-associated stroma (STR), 8: colorectal adenocarcinoma epithelium (TUM).",6.22635899996385,qwen2.5:1.5b,partial,False

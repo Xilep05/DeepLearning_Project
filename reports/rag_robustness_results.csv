@@ -1,0 +1,65 @@
+type,question,expected,answer,sources,context,generation_time
+Missing information,What is the SHA-256 checksum of the trained ResNet18 model file?,Abstain because the information is unavailable.,Not provided in the context.,"dataset_pathmnist.md, project_results.md","## Deep learning classifier (notebooks/03_dl_classifier.ipynb)
+- Models compared: a small CNN trained from scratch (3 convolution blocks, global average pooling, dropout), ResNet18 with a frozen ImageNet backbone, and ResNet18 fully fine-tuned.
+- Hyperparameters explored on the small CNN: learning rate, batch size, width (base channels), dropout, weight decay. Training uses flips, 90-degree rotations and light colour jitter.
+- Best model: ResNet18 fine-tuned (Adam, learning rate 1e-4, batch size 64, with augmentation). Validation macro F1 0.995; test macro F1 0.936, accuracy 0.950.
+- The CNN reduces the validation-to-test drop a lot compared with the baseline (test macro F1 0.936 vs 0.748).
+
+## Generative model
+A class-conditional variational autoencoder (cVAE) generates 64x64 images of a requested class. Generated images are passed through the classifiers to check whether the requested class is recognised.
+
+## Splits used in MedMNIST
+- Train: 89,996 images and validation: 10,004 images. Both come from NCT-CRC-HE-100K (random 9:1 split at the patch level).
+- Test: 7,180 images, the whole CRC-VAL-HE-7K set.
+The original patches were resized. In this project we use the 64x64 version (MedMNIST+ offers 28, 64, 128 and 224 pixels). The dataset licence is CC BY 4.0.
+
+## The 9 classes (label id: name, abbreviation)
+0: adipose (ADI), 1: background (BACK), 2: debris (DEB), 3: lymphocytes (LYM), 4: mucus (MUC), 5: smooth muscle (MUS), 6: normal colon mucosa (NORM), 7: cancer-associated stroma (STR), 8: colorectal adenocarcinoma epithelium (TUM).
+
+## Exploratory data analysis (notebooks/01_eda.ipynb)
+- Train/val class imbalance is moderate (largest/smallest ratio 1.63); the test set is more imbalanced (ratio 3.95). Macro-averaged F1 is therefore the main metric.
+- Channel statistics on train (pixels in [0, 1]): mean R/G/B = 0.7405 / 0.5330 / 0.7058, std = 0.1404 / 0.1952 / 0.1388. They are far from ImageNet statistics, so the project normalises with dataset-specific values.
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.",9.573179799830541
+False premise,"Why were corrupted images removed during the EDA, and how many were removed?",Correct the premise: no corrupted images were found.,"Corrupted images were removed during the EDA to ensure the data quality. There were 13 near-blank patches labeled as tissue classes, which are likely annotation noise.","classes/background.md, classes/debris.md, project_results.md","# Class 1 — Background (BACK)
+
+Background patches contain no useful tissue: empty glass, slide background, out-of-focus areas, dust, ink or other artefacts. In real pipelines this class is used to ignore areas of the slide that should not be analysed.
+
+Appearance in PathMNIST: very heterogeneous. Some patches are uniform dark grey or purple, others are almost white, others contain dark artefacts or scattered fragments. In this project's EDA it was by far the most variable class (about twice the within-class spread of any other class) and its brightness ranged from almost black to almost white.
+
+Possible confusions: debris on the external test set (46% of test debris was predicted as background by the baseline), and adipose for pale patches.
+
+## Exploratory data analysis (notebooks/01_eda.ipynb)
+- Train/val class imbalance is moderate (largest/smallest ratio 1.63); the test set is more imbalanced (ratio 3.95). Macro-averaged F1 is therefore the main metric.
+- Channel statistics on train (pixels in [0, 1]): mean R/G/B = 0.7405 / 0.5330 / 0.7058, std = 0.1404 / 0.1952 / 0.1388. They are far from ImageNet statistics, so the project normalises with dataset-specific values.
+- Data quality: no corrupted or constant image, no exact duplicate inside or between splits. 13 near-blank patches (0.01%) are labelled as tissue classes and are probably annotation noise.
+
+- Mean images per class are uniform: the class information is in colour and texture, not in position, and tissue has no orientation. Flips and 90-degree rotations are therefore valid augmentations.
+- Least separated class pairs in pixel space: smooth muscle / stroma, lymphocytes / tumour, debris / normal mucosa, normal mucosa / tumour.
+
+# Class 2 — Debris (DEB)
+
+Debris is made of necrotic material: dead cells, fragments of nuclei (karyorrhexis), and cell remains, often mixed with inflammatory cells. In colorectal cancer, ""dirty necrosis"" inside tumour glands is a classic feature of adenocarcinoma.
+
+Appearance in PathMNIST: a disorganised mix of pink and purple fragments with no clear structure. Intra-class variability is high.
+
+Possible confusions: background (especially on the test set, where debris has a more saturated violet colour), normal mucosa (similar in pixel space, separation index 0.29 in the EDA) and mucus. Debris is the smallest class of the test set (339 images, 4.7%) and the hardest one for the baseline (test F1 0.47).",6.26280549983494
+Out of domain,What is the capital of Japan?,Abstain because the question is outside the knowledge base.,Tokyo,"classes/adipose.md, classes/mucus.md, colorectal_cancer.md, project_results.md","# Class 4 — Mucus (MUC)
+
+Mucus is the gel produced by goblet cells of the colon mucosa to protect and lubricate the bowel. Mucinous adenocarcinomas produce large pools of extracellular mucus in which tumour cells can float.
+
+Appearance in PathMNIST: pale pink, lilac or blue-grey areas with a wavy, fibrillar or wispy texture and very few nuclei.
+
+Possible confusions: on the test set, mucus was often predicted as tumour epithelium (18%) or normal mucosa (10%) by the baseline, probably because test patches contain more cells and a different colour.
+
+# Class 0 — Adipose tissue (ADI)
+
+Adipose tissue is fat. In the colon it is found mainly in the submucosa and in the fat around the bowel. Fat cells (adipocytes) are large, round cells filled with one lipid droplet. The lipid is dissolved during slide preparation, so in H&E each cell looks like a large empty white space surrounded by a thin pink membrane, with a flat nucleus pushed to the edge.
+
+Appearance in PathMNIST: very bright, mostly white patches with a fine pink ""chicken-wire"" network. It is the brightest class (mean brightness around 0.81 in this project's EDA) and one of the easiest to recognise.
+
+## Normal colon wall vs tumour
+- The normal mucosa is made of regular, test-tube-like glands (crypts) lined by one layer of cells, with goblet cells that produce mucus.
+- In adenocarcinoma the glands become irregular, crowded and fused, the nuclei become larger and darker, and the tumour invades deeper layers of the wall.
+- Around the tumour, the tissue reacts: fibroblasts produce a dense stroma (desmoplasia), immune cells such as lymphocytes gather, and necrosis produces debris. Some tumours produce a lot of mucus (mucinous adenocarcinoma).
+
+- Main test errors: debris predicted as background (46%), adipose predicted as smooth muscle (33%), mucus predicted as tumour (18%). The colour features do not transfer well to the external centre.",3.3980301001574844
