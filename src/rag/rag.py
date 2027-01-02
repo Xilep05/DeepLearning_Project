@@ -30,6 +30,19 @@ PROMPT = ChatPromptTemplate.from_messages([
     ("human", "Context:\n{context}\n\nQuestion: {question}\n\nAnswer:"),
 ])
 
+BASELINE_PROMPT = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are a helpful assistant for a student project "
+        "on the PathMNIST dataset. "
+        "Answer accurately and briefly, "
+        "in the same language as the question. "
+        "If you do not know the answer, say so. "
+        "Do not invent facts."
+    ),
+    ("human", "{question}")
+])
+
 _cache = {}   # base vectorielle et LLM, créés une seule fois
 
 
@@ -62,15 +75,22 @@ def retrieve_documents(query, top_k=TOP_K):
 
 
 def generate_answer(question, context=None):
-    """Génère une réponse avec ou sans contexte (comme generate_answer en TP5).
-    context : liste de morceaux renvoyés par retrieve_documents, ou None (sans RAG)."""
     if context is None:
-        context_text = "No external context is provided."
-    else:
-        context_text = "\n\n".join(f"[{item['id']}]\n{item['text']}" for item in context)
-
-    chain = PROMPT | get_llm() | StrOutputParser()      # chaîne LangChain : prompt -> LLM -> texte
-    return chain.invoke({"context": context_text, "question": question})
+        chain = (
+            BASELINE_PROMPT
+            | get_llm()
+            | StrOutputParser()
+        )
+        return chain.invoke({"question": question})
+    context_text = "\n\n".join(
+        f"[{item['id']}]\n{item['text']}"
+        for item in context
+    )
+    chain = PROMPT | get_llm() | StrOutputParser()
+    return chain.invoke({
+        "context": context_text,
+        "question": question
+    })
 
 
 def answer_with_sources(question, top_k=TOP_K):
@@ -82,6 +102,10 @@ def answer_with_sources(question, top_k=TOP_K):
 
 
 def answer(question):
-    """Interface utilisée par l'application (src/app/components.py) : renvoie un texte."""
     reply, sources = answer_with_sources(question)
-    return reply + "\n\n*Sources : " + ", ".join(sources) + "*"
+    return (
+        reply
+        + "\n\n*Sources récupérées : "
+        + ", ".join(sources)
+        + "*"
+    )
