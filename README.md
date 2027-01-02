@@ -109,7 +109,8 @@ The app finds the trained models in `models/` (not versioned):
 |---|---|---|
 | Baseline | `models/baseline.joblib` | `notebooks/02_baseline.ipynb` |
 | DL classifier | `models/dl_classifier.pt` | `notebooks/03_dl_classifier.ipynb` |
-| Generative (cVAE) | `models/cvae/best.pt` | `python -m src.generative.train_cvae` |
+| Generative (diffusion) | `models/diffusion/model.pt` | `diffusion-v1` release (command above) |
+| Generative, fallback (cVAE) | `models/cvae/best.pt` | `python -m src.generative.train_cvae` |
 | RAG vector database | `chroma_db/` | `python -m src.rag.ingest` (built automatically on first question) |
 
 A missing component never crashes the app: its output shows what is missing.

@@ -14,7 +14,7 @@ import gradio as gr
 
 from src.app.chains import (classify_chain, generate_and_classify_chain, qa_chain,
                             format_predictions, run_agent)
-from src.app.components import CLASS_NAMES, ComponentNotReady
+from src.app.components import CLASS_NAMES, ComponentNotReady, generator_name
 from src.app.examples import get_example_images
 from src.app.scores import get_scores_table
 
@@ -41,7 +41,8 @@ def on_generate(prompt):
         state = generate_and_classify_chain.invoke(prompt)
     except (ComponentNotReady, ValueError) as e:
         return None, f"⚠️ {e}"
-    text = f"**Classe demandée : {state['class_name']}**  \n" + format_predictions(state["predictions"])
+    text = (f"**Classe demandée : {state['class_name']}** (générateur : {generator_name()})  \n"
+            + format_predictions(state["predictions"]))
     return state["image"], text
 
 
