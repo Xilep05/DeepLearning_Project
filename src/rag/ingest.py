@@ -52,6 +52,7 @@ def build_vectorstore(embeddings=None, persist_dir=DB_DIR):
     from langchain_chroma import Chroma
 
     embeddings = embeddings or get_embeddings()
+    embeddings.embed_query("test")          # Ollama éteint : erreur ici, avant de créer une base vide
     if persist_dir.exists():
         shutil.rmtree(persist_dir)          # on repart de zéro pour éviter les doublons
 
