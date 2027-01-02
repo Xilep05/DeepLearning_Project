@@ -83,10 +83,23 @@ def on_agent(message, image):
 # ---------------------------------------------------------------------------
 # Mise en page
 # ---------------------------------------------------------------------------
+def on_click(button, fn, inputs, outputs, waiting):
+    """Branche un bouton en 3 étapes, pour que l'on voie que le clic a été pris en compte :
+    1. bouton grisé avec le texte d'attente, anciens résultats effacés
+    2. calcul
+    3. bouton remis dans son état de départ (même si le calcul a échoué)"""
+    label = button.value
+    button.click(
+        lambda: [gr.Button(waiting, interactive=False)] + [None] * len(outputs),
+        None, [button] + outputs, show_progress="hidden",
+    ).then(fn, inputs, outputs
+    ).then(lambda: gr.Button(label, interactive=True), None, button, show_progress="hidden")
+
+
 examples = get_example_images()   # une image du test set par classe (vide si pas de dataset)
 
 with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
-    gr.Markdown("# 🔬 PathMNIST — Intelligent Multimodal Assistant\n"
+    gr.Markdown("# PathMNIST — Intelligent Multimodal Assistant\n"
                 "Histologie du cancer colorectal : 9 types de tissus. "
                 "Baseline ML · CNN · IA générative · LLM + RAG, orchestrés avec LangChain.")
 
@@ -100,7 +113,8 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
             gr.Examples(examples, img_in, label="Images du test set (une par classe, dans l'ordre des labels)")
         classify_btn = gr.Button("Classer", variant="primary")
         classify_txt = gr.Markdown()
-        classify_btn.click(on_classify, img_in, [baseline_out, cnn_out, classify_txt])
+        on_click(classify_btn, on_classify, img_in, [baseline_out, cnn_out, classify_txt],
+                 "Classification en cours...")
         with gr.Accordion("Performances des deux modèles", open=True):
             gr.Markdown(get_scores_table())
 
@@ -111,8 +125,9 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
         generate_btn = gr.Button("Générer puis classer", variant="primary")
         with gr.Row():
             gen_img_out = gr.Image(label="Image générée (64×64)", height=256)
-            gen_txt_out = gr.Markdown()
-        generate_btn.click(on_generate, prompt_in, [gen_img_out, gen_txt_out])
+            gen_txt_out = gr.Markdown(min_height=120)
+        on_click(generate_btn, on_generate, prompt_in, [gen_img_out, gen_txt_out],
+                 "Génération en cours...")
 
     with gr.Tab("3. Questions (RAG)"):
         with gr.Row():
@@ -122,8 +137,9 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
         if examples:
             gr.Examples(examples, question_img_in, label="Images du test set")
         ask_btn = gr.Button("Demander", variant="primary")
-        answer_out = gr.Markdown()
-        ask_btn.click(on_question, [question_in, question_img_in], answer_out)
+        answer_out = gr.Markdown(min_height=120)   # hauteur mini : laisse la place au chargement
+        on_click(ask_btn, on_question, [question_in, question_img_in], [answer_out],
+                 "Recherche et rédaction en cours...")
 
     with gr.Tab("4. Agent"):
         gr.Markdown("Écris librement : le LLM choisit s'il doit classer ton image, "
@@ -136,10 +152,11 @@ with gr.Blocks(title="PathMNIST — Intelligent Multimodal Assistant") as demo:
             gr.Examples(examples, chat_img_in, label="Images du test set")
         chat_btn = gr.Button("Envoyer", variant="primary")
         with gr.Row():
-            chat_txt_out = gr.Markdown()
+            chat_txt_out = gr.Markdown(min_height=120)
             chat_img_out = gr.Image(label="Image générée", height=200)
         trace_out = gr.Textbox(label="Trace de l'agent (outils appelés)", lines=6)
-        chat_btn.click(on_agent, [chat_msg_in, chat_img_in], [chat_txt_out, chat_img_out, trace_out])
+        on_click(chat_btn, on_agent, [chat_msg_in, chat_img_in], [chat_txt_out, chat_img_out, trace_out],
+                 "L'agent réfléchit...")
 
     gr.Markdown("Classes : " + " · ".join(CLASS_NAMES))
 
