@@ -1,0 +1,5 @@
+images,accuracy,diversity,light_background
+real (validation),0.994,0.143,0.22
+guidance 1,0.856,0.162,0.13
+guidance 2,0.968,0.147,0.14
+guidance 3,0.981,0.143,0.14

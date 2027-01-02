@@ -1,0 +1,10 @@
+class,accuracy
+adipose,1.0
+background,0.925
+debris,0.975
+lymphocytes,1.0
+mucus,0.995
+smooth muscle,0.96
+normal colon mucosa,1.0
+cancer-associated stroma,0.92
+colorectal adenocarcinoma epithelium,0.98
