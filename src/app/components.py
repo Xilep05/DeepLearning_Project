@@ -2,7 +2,7 @@
 
     classify_baseline(image)   -> baseline ML (SVM)          : src/baseline/predict.py
     classify_cnn(image)        -> classifieur deep learning  : src/classifier/predict.py
-    generate_image(class_name) -> IA générative (cVAE)       : src/generative/cvae.py
+    generate_image(class_name) -> IA générative (diffusion)  : src/generative/diffusion.py
     answer_question(question)  -> LLM + RAG                  : src/rag/rag.py
 
 Chaque modèle est chargé UNE seule fois (au premier appel), puis gardé en mémoire.
@@ -41,7 +41,7 @@ class ComponentNotReady(Exception):
 # ---------------------------------------------------------------------------
 # Chargement des modèles (une seule fois)
 # ---------------------------------------------------------------------------
-_loaded = {}   # modèles déjà chargés : {"baseline": ..., "cnn": ..., "cvae": ...}
+_loaded = {}   # modèles déjà chargés : {"baseline": ..., "cnn": ..., "generator": ...}
 
 
 def _load_once(name, load):
@@ -74,22 +74,21 @@ def _load_cnn():
     return load_classifier(path)
 
 
-def _load_cvae():
+def _load_generator():
+    """Modèle de diffusion si ses poids sont là (97,3 % d'images reconnues par le ResNet18),
+    sinon le cVAE (24,9 %). Les deux ont la même méthode sample(labels).
+    Renvoie (modèle, nom affiché dans l'application)."""
     try:
-        import torch
-        from src.generative.cvae import ConditionalVAE
+        from src.generative.evaluate_generated import load_generator
     except ImportError:
         raise ComponentNotReady("IA générative : PyTorch n'est pas installé.")
-    path = MODELS_DIR / "cvae" / "best.pt"
-    if not path.exists():
-        raise ComponentNotReady(
-            "IA générative : models/cvae/best.pt introuvable. "
-            "Entraîner le cVAE : python -m src.generative.train_cvae --epochs 30")
-    checkpoint = torch.load(path, map_location="cpu")
-    model = ConditionalVAE(latent_dim=checkpoint["latent_dim"])
-    model.load_state_dict(checkpoint["model"])
-    model.eval()
-    return model
+    for path, name in [(MODELS_DIR / "diffusion" / "model.pt", "diffusion conditionnelle"),
+                       (MODELS_DIR / "cvae" / "best.pt", "VAE conditionnel")]:
+        if path.exists():
+            return load_generator(path).eval(), name
+    raise ComponentNotReady(
+        "IA générative : models/diffusion/model.pt introuvable. "
+        "Le télécharger depuis la release diffusion-v1 (commande dans le README).")
 
 
 # ---------------------------------------------------------------------------
@@ -121,7 +120,7 @@ def classify_both(image):
 
 
 # ---------------------------------------------------------------------------
-# 3) IA générative (VAE conditionnel)
+# 3) IA générative (diffusion, ou VAE conditionnel à défaut)
 # ---------------------------------------------------------------------------
 def find_class(text):
     """Retrouve la classe demandée dans un texte libre (ex : "génère des lymphocytes").
@@ -138,19 +137,24 @@ def find_class(text):
 
 
 def generate_image(class_name, seed=None):
-    """Génère une image 64x64 de la classe demandée avec le cVAE.
+    """Génère une image 64x64 de la classe demandée (environ 5 s sur CPU avec la diffusion).
     Renvoie un tableau numpy (64, 64, 3) en uint8, prêt à être affiché ou classé."""
     if class_name not in CLASS_NAMES:
         raise ValueError(f"Classe inconnue : {class_name}")
-    cvae = _load_once("cvae", _load_cvae)
+    generator, _ = _load_once("generator", _load_generator)
 
     import torch
     if seed is not None:
         torch.manual_seed(seed)
     label = torch.tensor([CLASS_NAMES.index(class_name)])
-    img = cvae.sample(label)[0]                                   # (3, 64, 64) dans [-1, 1]
+    img = generator.sample(label)[0]                              # (3, 64, 64) dans [-1, 1]
     img = img.permute(1, 2, 0).numpy()                            # -> (64, 64, 3)
     return ((img + 1) / 2 * 255).clip(0, 255).astype(np.uint8)    # -> uint8 [0, 255]
+
+
+def generator_name():
+    """Nom du générateur utilisé, à afficher à côté de l'image."""
+    return _load_once("generator", _load_generator)[1]
 
 
 # ---------------------------------------------------------------------------
