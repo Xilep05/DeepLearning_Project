@@ -32,6 +32,6 @@ def get_scores_table():
     for name, *values in rows:
         lines.append(f"| {name} | " + " | ".join(f"{v:.3f}" for v in values) + " |")
     lines.append("")
-    lines.append("Précision, rappel et F1 en moyenne macro. Le test (7 180 images) vient d'un autre "
-                 "hôpital que le train et la validation : c'est lui qui départage les modèles.")
+    lines.append("Précision, rappel et F1 en moyenne macro. Le test (7 180 images) vient d'une cohorte "
+                 "externe de 50 autres patients : c'est lui qui départage les modèles.")
     return "\n".join(lines)
